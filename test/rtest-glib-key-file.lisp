@@ -125,7 +125,7 @@
 (test g-key-file-load-from-dirs.1
   (glib:with-key-file (keyfile)
     (let ((dirs (list (glib-sys:sys-path "test/resource"))))
-      (is (string= "/home/dieter/Lisp/github/glib/test/resource/key-file.ini"
+      (is (string= "/home/dieter/Lisp/codeberg/glib/test/resource/key-file.ini"
                    (g:key-file-load-from-dirs keyfile
                                               "key-file.ini"
                                               dirs

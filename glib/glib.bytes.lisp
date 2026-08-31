@@ -211,7 +211,7 @@
 ;; The declaration of data as foreign-pointer does not help.
 ;; The warning is generated within the DEFCAllBACK macro !?
 
-; file: /home/dieter/Lisp/github/glib/glib/glib.bytes.lisp
+; file: /home/dieter/Lisp/codeberg/glib/glib/glib.bytes.lisp
 ; in: CFFI:DEFCALLBACK DESTROY-NOTIFY-FOR-STRING
 ;     (CFFI:FOREIGN-STRING-FREE GLIB::DATA)
 ;

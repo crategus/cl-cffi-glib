@@ -230,7 +230,7 @@
 (setf (liber:alias-for-class 'file-as-namestring)
       "Type"
       (documentation 'file-as-namestring 'type)
- "@version{2026-03-21}
+ "@version{2026-08-31}
   @begin{short}
     The @class{g:file-as-namestring} type specifier represents and performs
     automatic conversion between a Lisp namestring and a @class{g:file} object
@@ -246,12 +246,12 @@
   @begin[Examples]{dictionary}
     Conversion of a Lisp namestring to @class{g:file} object and back:
     @begin{pre}
-(setf path \"/home/lisp/github/glib/gio/gio.file.lisp\")
-=> \"/home/lisp/github/glib/gio/gio.file.lisp\"
+(setf path \"/home/lisp/codeberg/glib/gio/gio.file.lisp\")
+=> \"/home/lisp/codeberg/glib/gio/gio.file.lisp\"
 (cffi:convert-to-foreign path 'g:file-as-namestring)
 => #.(SB-SYS:INT-SAP #X60BCAD6BD5B0)
 (cffi:convert-from-foreign * 'g:file-as-namestring)
-=> \"/home/lisp/github/glib/gio/gio.file.lisp\"
+=> \"/home/lisp/codeberg/glib/gio/gio.file.lisp\"
 (cffi:convert-to-foreign nil 'g:file-as-namestring)
 => #.(SB-SYS:INT-SAP #X00000000)
 (cffi:convert-from-foreign * 'g:file-as-namestring)
