@@ -1,12 +1,10 @@
 (defpackage :glib-test
   (:use :fiveam :iterate :common-lisp)
-  (:import-from :cffi)
   (:import-from :glib)
   (:import-from :gobject)
   (:import-from :gio)
   (:import-from :glib-sys)
-  (:export #:*first-run-testsuite*
-           #:run!
+  (:export #:run*
            #:list-children
            #:list-interfaces
            #:list-properties
@@ -21,50 +19,51 @@
            #:list-flags-item-values
            #:list-flags-item-nicks
            #:profile #:unprofile #:report #:reset
-           #:with-ref-count-object
-           #:with-ref-count-objects
            #:with-check-memory
-           #:with-check-memory-new))
+           #:*first-run-testsuite*))
 
 (in-package :glib-test)
 
 (defvar *first-run-testsuite* t)
-
-(eval-when (:compile-toplevel :load-toplevel :execute)
-  ;; Set the current package for the testsuite
-  (setf (glib-sys:get-current-package) "cl-cffi-glib")
-  ;; Set the package and the prefix for this testsuite
-;  (setf gobject::*lisp-name-package* "G")
-;  (setf gobject::*strip-prefix* "G")
-  ;; Set a PRGNAME to avoid side effects when running the tests a second time
-  (setf (glib:prgname) "glib-test")
-  ;; Ensure directory for the output of test results
-  (ensure-directories-exist
-      (asdf:system-relative-pathname :cl-cffi-glib "test/out/")))
 
 (def-suite glib-test)
 (def-suite glib-suite :in glib-test)
 (def-suite gobject-suite :in glib-test)
 (def-suite gio-suite :in glib-test)
 
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  ;; Set the current package for the testsuite
+  (setf (glib-sys:get-current-package) "cl-cffi-glib")
+  ;; Set a PRGNAME to avoid side effects when running the tests a second time
+  (setf (glib:prgname) "glib-test")
+  ;; Ensure directory for the output of test results
+  (ensure-directories-exist
+      (asdf:system-relative-pathname :cl-cffi-glib "test/out/")))
+
 ;;; ----------------------------------------------------------------------------
 
-(defun run-repeat (tests &key (count 1) (on-error nil) (linecount 50))
+(defun run* (tests &key (count 1) (on-error nil) (linecount 50))
   (let ((fiveam:*on-error* on-error)
+        (tests (glib-sys:flatten tests))
         (count (if (> count 0) (1- count) 0)))
-    (format t "~&Run tests ~a times:~%" (1+ count))
-    (format t "~6d " linecount)
-    (let ((*test-dribble* nil)
-          (*first-run-testsuite* nil))  ; Do not repeat tests for single run
-      (dotimes (i count)
-        (if (= 0 (mod (1+ i) linecount))
-            (progn
-              (format t ".~%")
-              (format t "~6d " (+ 1 i linecount)))
-            (format t "."))
-        (fiveam:run tests)))
-    (format t ".~%")
-    ;; Explain the last run
+    (when (> count 0)
+      (format t "~&~%Running test suite ~a times:~%" (1+ count))
+      (format t "~6d " linecount)
+      (let ((*test-dribble* nil)
+            (*first-run-testsuite* nil))  ; Do not repeat tests for single run
+        (dotimes (i count)
+          (if (= 0 (mod (1+ i) linecount))
+              (progn
+                (format t ".  ~a / ~a~%"
+                          (length (gobject::list-gobject-for-pointer-strong))
+                          (length (gobject::list-gobject-for-pointer-weak)))
+                (format t "~6d " (+ 1 i linecount)))
+              (format t "."))
+          (fiveam:run tests)))
+      (format t ".  ~a / ~a~%"
+                (length (gobject::list-gobject-for-pointer-strong))
+                (length (gobject::list-gobject-for-pointer-weak))))
+    ;; Perform and explain the last run
     (let ((*first-run-testsuite* t)) ; Do all tests
       (fiveam:explain! (fiveam:run tests)))))
 
@@ -184,25 +183,6 @@
                ,@body)))
         `(progn ,@body)))
 
-#+nil
-(defmacro with-check-memory ((vars &key (strong 0)) &body body)
-  (setf vars (glib-sys:mklist vars))
-  (let ((nptr1 (gensym))
-        (lptr1 (gensym))
-        (nptr2 (gensym))
-        (lptr2 (gensym)))
-    `(let* ((,lptr1 (gobject::list-gobject-for-pointer-strong))
-            (,nptr1 (length ,lptr1)))
-       (with-ref-count-objects ,vars
-          ,@body)
-       (let* ((,lptr2 (gobject::list-gobject-for-pointer-strong))
-              (,nptr2 (length ,lptr2)))
-         (is (= ,strong (- ,nptr2 ,nptr1))
-             "The test added ~a (expected ~a) strong references for~%     ~a"
-             (- ,nptr2 ,nptr1)
-             ,strong
-             (set-difference ,lptr2 ,lptr1 :test #'eq))))))
-
 (defmacro with-check-memory (args &body body)
   (let* ((keys (member-if #'keywordp args))
          (vars (ldiff args keys))
@@ -234,4 +214,4 @@
                  ,strong
                  (set-difference ,lptr2 ,lptr1 :test #'eq))))))))
 
-;;; 2026-08-30
+;;; 2026-09-13
