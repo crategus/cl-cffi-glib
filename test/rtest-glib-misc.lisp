@@ -201,20 +201,7 @@
 
 ;;;     g_application_name
 
-(defvar *first-run-application* t)
-
-#+nil ; Do not set the application name in the testsuite
-(test g-application-name
-  (when *first-run-application*
-    #+(and sbcl (not windows))
-    (is (string= "sbcl" (g:application-name)))
-    #+(and sbcl windows)
-    (is (string= "sbcl" (g:application-name)))
-    #+(and ccl (not windows))
-    (is (string= "Program" (g:application-name)))
-    (is (string= "Application" (setf (g:application-name) "Application"))))
-  (is (string= "Application" (g:application-name)))
-  (setf *first-run-application* nil))
+;; Do not set the application name in the testsuite
 
 ;;;     g_prgname
 
@@ -223,4 +210,4 @@
 (test g-prgname
   (is (string= "glib-test" (g:prgname))))
 
-;;; 2026-03-21
+;;; 2026-09-13
