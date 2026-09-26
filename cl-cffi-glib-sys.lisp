@@ -1,7 +1,7 @@
 ;;; ----------------------------------------------------------------------------
 ;;; cl-cffi-glib-sys.lisp
 ;;;
-;;; Copyright (C) 2024 Dieter Kaiser
+;;; Copyright (C) 2024 - 2026 Dieter Kaiser
 ;;;
 ;;; Permission is hereby granted, free of charge, to any person obtaining a
 ;;; copy of this software and associated documentation files (the "Software"),
@@ -24,7 +24,9 @@
 
 (defpackage :glib-sys
   (:use :iterate :common-lisp)
-  (:export #:mklist
+  (:import-from :glib-init #:*warn-deprecated*)
+  (:export #:*warn-deprecated*
+           #:mklist
            #:get-current-package
            #:sys-path
            #:check-and-create-resources

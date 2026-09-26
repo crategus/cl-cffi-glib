@@ -24,12 +24,18 @@
 
 (defpackage :glib-init
   (:use :common-lisp)
-  (:export #:at-init
+  (:export #:warn-deprecated*
+           #:at-init
            #:at-finalize
            #:push-library-version-features
            #:require-library-version))
 
 (in-package :glib-init)
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defvar *warn-deprecated* t)
+  (when *warn-deprecated*
+    (pushnew :glib-warn-deprecated *features*)))
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defvar *initializers-table* (make-hash-table :test 'equalp))
