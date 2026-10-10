@@ -42,7 +42,7 @@
 
 ;;; ----------------------------------------------------------------------------
 
-(defun run* (tests &key (count 1) (on-error nil) (linecount 50))
+(defun run* (tests &key (count 1) (on-error nil) (linecount 50) (force nil))
   (let ((fiveam:*on-error* on-error)
         (tests (glib-sys:flatten tests))
         (count (if (> count 0) (1- count) 0)))
@@ -50,7 +50,7 @@
       (format t "~&~%Running test suite ~a times:~%" (1+ count))
       (format t "~6d " linecount)
       (let ((*test-dribble* nil)
-            (*first-run-testsuite* nil))  ; Do not repeat tests for single run
+            (*first-run-testsuite* force))  ; Do not repeat tests for single run
         (dotimes (i count)
           (if (= 0 (mod (1+ i) linecount))
               (progn
@@ -65,7 +65,14 @@
                 (length (gobject::list-gobject-for-pointer-weak))))
     ;; Perform and explain the last run
     (let ((*first-run-testsuite* t)) ; Do all tests
-      (fiveam:explain! (fiveam:run tests)))))
+      (fiveam:explain! (fiveam:run tests))
+      ;; Print strong and weak references for Gobject instances
+      (format t "~&")
+      (format t "   Strong references : ~a~%"
+                (length (gobject::list-gobject-for-pointer-strong)))
+      (format t "   Weak references   : ~a~%"
+                (length (gobject::list-gobject-for-pointer-weak)))
+      )))
 
 ;;; ----------------------------------------------------------------------------
 
