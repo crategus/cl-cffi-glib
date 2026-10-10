@@ -1,7 +1,7 @@
 ;;; ----------------------------------------------------------------------------
 ;;; gobject.foreign-gobject-subclassing.lisp
 ;;;
-;;; Copyright (C) 2011 - 2025 Dieter Kaiser
+;;; Copyright (C) 2011 - 2026 Dieter Kaiser
 ;;;
 ;;; Permission is hereby granted, free of charge, to any person obtaining a
 ;;; copy of this software and associated documentation files (the "Software"),
@@ -342,8 +342,14 @@
 
 ;;; ----------------------------------------------------------------------------
 
+(defgeneric param-spec-for-gtype (gtype gname flags))
+
+(defmethod param-spec-for-gtype (gtype gname flags)
+  (if (eq gtype (type-fundamental gtype))
+      (call-next-method)
+      (param-spec-for-gtype (type-fundamental gtype) gname flags)))
+
 ;; Create and return a GParamSpec for the property we wish to install
-;; TODO: This must be extended whenever a new fundamental GType is introduced
 (defun property->param-spec (property)
   (destructuring-bind (property-name
                        property-type
@@ -485,9 +491,14 @@
                             property-name
                             property-gtype
                             flags))
+        ((glib:gtype "GInterface")
+         (param-spec-object property-name
+                            property-name
+                            property-name
+                            property-gtype
+                            flags))
         (t
-         (error "Unknown type: ~A (~A)"
-                property-gtype (glib:gtype-name property-gtype)))))))
+         (param-spec-for-gtype property-gtype property-name flags))))))
 
 ;;; ----------------------------------------------------------------------------
 
