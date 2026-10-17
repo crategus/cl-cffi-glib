@@ -45,7 +45,9 @@
 (defun run* (tests &key (count 1) (on-error nil) (linecount 50) (force nil))
   (let ((fiveam:*on-error* on-error)
         (tests (glib-sys:flatten tests))
-        (count (if (> count 0) (1- count) 0)))
+        (count (if (> count 0) (1- count) 0))
+        (savestrong (length (gobject::list-gobject-for-pointer-strong)))
+        (maxstrong 0) (minstrong 9999) (maxweak 0) (minweak 9999))
     (when (> count 0)
       (format t "~&~%Running test suite ~a times:~%" (1+ count))
       (format t "~6d " linecount)
@@ -53,26 +55,38 @@
             (*first-run-testsuite* force))  ; Do not repeat tests for single run
         (dotimes (i count)
           (if (= 0 (mod (1+ i) linecount))
-              (progn
-                (format t ".  ~a / ~a~%"
-                          (length (gobject::list-gobject-for-pointer-strong))
-                          (length (gobject::list-gobject-for-pointer-weak)))
+              (let ((strong (length (gobject::list-gobject-for-pointer-strong)))
+                    (weak (length (gobject::list-gobject-for-pointer-weak))))
+                (setf maxstrong (max maxstrong strong))
+                (setf minstrong (min minstrong strong))
+                (setf maxweak (max maxweak weak))
+                (setf minweak (min minweak weak))
+                (format t ".  ~a / ~a~%" strong weak)
                 (format t "~6d " (+ 1 i linecount)))
               (format t "."))
           (fiveam:run tests)))
-      (format t ".  ~a / ~a~%"
-                (length (gobject::list-gobject-for-pointer-strong))
-                (length (gobject::list-gobject-for-pointer-weak))))
+      (let ((strong (length (gobject::list-gobject-for-pointer-strong)))
+            (weak (length (gobject::list-gobject-for-pointer-weak))))
+        (setf maxstrong (max maxstrong strong))
+        (setf minstrong (min minstrong strong))
+        (setf maxweak (max maxweak weak))
+        (setf minweak (min minweak weak))
+        (format t ".  ~a / ~a~%" strong weak)))
     ;; Perform and explain the last run
     (let ((*first-run-testsuite* t)) ; Do all tests
       (fiveam:explain! (fiveam:run tests))
       ;; Print strong and weak references for Gobject instances
-      (format t "~&")
-      (format t "   Strong references : ~a~%"
-                (length (gobject::list-gobject-for-pointer-strong)))
-      (format t "   Weak references   : ~a~%"
-                (length (gobject::list-gobject-for-pointer-weak)))
-      )))
+      (let ((strong (length (gobject::list-gobject-for-pointer-strong)))
+            (weak (length (gobject::list-gobject-for-pointer-weak))))
+        (setf maxstrong (max maxstrong strong))
+        (setf minstrong (min minstrong strong))
+        (setf maxweak (max maxweak weak))
+        (setf minweak (min minweak weak))
+        (format t "~&")
+        (format t "   Strong references : + ~a (~a / ~a)~%"
+                  (- strong savestrong) minstrong maxstrong)
+        (format t "   Weak references   : ~a (~a / ~a)~%~%"
+                  weak minweak maxweak)))))
 
 ;;; ----------------------------------------------------------------------------
 
