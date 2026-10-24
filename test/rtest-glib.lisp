@@ -20,7 +20,11 @@
            #:list-flags-item-nicks
            #:profile #:unprofile #:report #:reset
            #:with-check-memory
-           #:*first-run-testsuite*))
+           #:*first-run-testsuite*
+           #:get-strong-pointer
+           #:get-weak-pointer
+           #:count-strong-pointer
+           #:count-weak-pointer))
 
 (in-package :glib-test)
 
@@ -42,12 +46,32 @@
 
 ;;; ----------------------------------------------------------------------------
 
+(defun get-strong-pointer ()
+  (gobject::list-gobject-for-pointer-strong))
+
+(defun count-strong-pointer ()
+  (length (get-strong-pointer)))
+
+(defun get-weak-pointer ()
+  (gobject::list-gobject-for-pointer-weak))
+
+(defun count-weak-pointer ()
+  (length (get-weak-pointer)))
+
+(defun get-dynamic-usage ()
+  (let ((space 0))
+    #+sbcl
+    (setf space (truncate (/ (sb-kernel:dynamic-usage) (* 1014 1024))))
+    space))
+
 (defun run* (tests &key (count 1) (on-error nil) (linecount 50) (force nil))
   (let ((fiveam:*on-error* on-error)
         (tests (glib-sys:flatten tests))
         (count (if (> count 0) (1- count) 0))
-        (savestrong (length (gobject::list-gobject-for-pointer-strong)))
-        (maxstrong 0) (minstrong 9999) (maxweak 0) (minweak 9999))
+        (starttime (get-internal-run-time))
+        (savestrong (count-strong-pointer))
+        (maxstrong 0) (minstrong 9999) (maxweak 0) (minweak 9999)
+        (maxspace 0) (minspace 9999))
     (when (> count 0)
       (format t "~&~%Running test suite ~a times:~%" (1+ count))
       (format t "~6d " linecount)
@@ -55,38 +79,57 @@
             (*first-run-testsuite* force))  ; Do not repeat tests for single run
         (dotimes (i count)
           (if (= 0 (mod (1+ i) linecount))
-              (let ((strong (length (gobject::list-gobject-for-pointer-strong)))
-                    (weak (length (gobject::list-gobject-for-pointer-weak))))
-                (setf maxstrong (max maxstrong strong))
-                (setf minstrong (min minstrong strong))
-                (setf maxweak (max maxweak weak))
-                (setf minweak (min minweak weak))
-                (format t ".  ~a / ~a~%" strong weak)
+              (let ((strong (count-strong-pointer))
+                    (weak (count-weak-pointer))
+                    (space (get-dynamic-usage)))
+                (setf maxstrong (max maxstrong strong)
+                      minstrong (min minstrong strong))
+                (setf maxweak (max maxweak weak)
+                      minweak (min minweak weak))
+                (setf minspace (min minspace space)
+                      maxspace (max maxspace space))
+                (format t ". ~3d MB / ~a / ~a~%" space strong weak)
                 (format t "~6d " (+ 1 i linecount)))
               (format t "."))
           (fiveam:run tests)))
-      (let ((strong (length (gobject::list-gobject-for-pointer-strong)))
-            (weak (length (gobject::list-gobject-for-pointer-weak))))
-        (setf maxstrong (max maxstrong strong))
-        (setf minstrong (min minstrong strong))
-        (setf maxweak (max maxweak weak))
-        (setf minweak (min minweak weak))
-        (format t ".  ~a / ~a~%" strong weak)))
+      (let ((strong (count-strong-pointer))
+            (weak (count-weak-pointer))
+            (space (get-dynamic-usage)))
+        (setf maxstrong (max maxstrong strong)
+              minstrong (min minstrong strong))
+        (setf maxweak (max maxweak weak)
+              minweak (min minweak weak))
+        (setf minspace (min minspace space)
+              maxspace (max maxspace space))
+        (format t ".")
+        (format t "~a"
+                  (make-string (- linecount (mod count linecount))
+                  :initial-element #\space))
+        (format t "~3d MB / ~a / ~a~%" space strong weak)))
     ;; Perform and explain the last run
     (let ((*first-run-testsuite* t)) ; Do all tests
       (fiveam:explain! (fiveam:run tests))
       ;; Print strong and weak references for Gobject instances
-      (let ((strong (length (gobject::list-gobject-for-pointer-strong)))
-            (weak (length (gobject::list-gobject-for-pointer-weak))))
-        (setf maxstrong (max maxstrong strong))
-        (setf minstrong (min minstrong strong))
-        (setf maxweak (max maxweak weak))
-        (setf minweak (min minweak weak))
+      (let ((strong (count-strong-pointer))
+            (weak (count-weak-pointer))
+            (space (get-dynamic-usage)))
+        (setf maxstrong (max maxstrong strong)
+              minstrong (min minstrong strong))
+        (setf maxweak (max maxweak weak)
+              minweak (min minweak weak))
+        (setf minspace (min minspace space)
+              maxspace (max maxspace space))
         (format t "~&")
-        (format t "   Strong references : + ~a (~a / ~a)~%"
+        (format t " Internal run time : ~7,2f seconds~%"
+                  (float (/ (- (get-internal-run-time) starttime)
+                            internal-time-units-per-second)))
+        (format t " Strong references : ~4,@d (~d / ~d)~%"
                   (- strong savestrong) minstrong maxstrong)
-        (format t "   Weak references   : ~a (~a / ~a)~%~%"
-                  weak minweak maxweak)))))
+        (format t " Weak references   : ~4d (~d / ~d)~%"
+                  weak minweak maxweak)
+        (format t " Memory usage      : ~4d MB (~d MB / ~d MB)~%"
+                  space minspace maxspace)
+        (format t "~%")))))
 
 ;;; ----------------------------------------------------------------------------
 
@@ -197,42 +240,42 @@
          ,refcount)))
 
 (defmacro with-ref-count-objects (vars &body body)
-    (if vars
-        (let ((var (glib-sys:mklist (first vars))))
-          `(with-ref-count-object ,var
-             (with-ref-count-objects ,(rest vars)
-               ,@body)))
-        `(progn ,@body)))
+  (if vars
+      (let ((var (glib-sys:mklist (first vars))))
+        `(with-ref-count-object ,var
+           (with-ref-count-objects ,(rest vars)
+             ,@body)))
+      `(progn ,@body)))
 
 (defmacro with-check-memory (args &body body)
   (let* ((keys (member-if #'keywordp args))
          (vars (ldiff args keys))
-         (strong (if keys (second keys) 0)))
-  (let ((nptr1 (gensym))
-        (lptr1 (gensym))
-        (nptr2 (gensym))
-        (lptr2 (gensym)))
+         (strong (if keys (second keys) 0))
+         (nptr1 (gensym))
+         (lptr1 (gensym))
+         (nptr2 (gensym))
+         (lptr2 (gensym)))
     (if vars
-        `(let* ((,lptr1 (gobject::list-gobject-for-pointer-strong))
+        `(let* ((,lptr1 (get-strong-pointer))
                 (,nptr1 (length ,lptr1)))
            (with-ref-count-objects ,vars
               ,@body)
-           (let* ((,lptr2 (gobject::list-gobject-for-pointer-strong))
+           (let* ((,lptr2 (get-strong-pointer))
                   (,nptr2 (length ,lptr2)))
              (is (>= ,strong (- ,nptr2 ,nptr1))
                  "The test added ~a (expected ~a) strong references:~%     ~a"
                  (- ,nptr2 ,nptr1)
                  ,strong
                  (set-difference ,lptr2 ,lptr1 :test #'eq))))
-        `(let* ((,lptr1 (gobject::list-gobject-for-pointer-strong))
+        `(let* ((,lptr1 (get-strong-pointer))
                 (,nptr1 (length ,lptr1)))
            (progn ,@body)
-           (let* ((,lptr2 (gobject::list-gobject-for-pointer-strong))
+           (let* ((,lptr2 (get-strong-pointer))
                   (,nptr2 (length ,lptr2)))
              (is (>= ,strong (- ,nptr2 ,nptr1))
                  "The test added ~a (expected ~a) strong references:~%     ~a"
                  (- ,nptr2 ,nptr1)
                  ,strong
-                 (set-difference ,lptr2 ,lptr1 :test #'eq))))))))
+                 (set-difference ,lptr2 ,lptr1 :test #'eq)))))))
 
-;;; 2026-09-13
+;;; 2026-10-18
