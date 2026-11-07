@@ -208,8 +208,6 @@
 (push-library-version-features glib
                                +glib-init-major-version+
                                +glib-init-minor-version+
-  2 68    ; Since 2021-03-18
-  2 70    ; Since 2021-09-17
   2 72    ; Since 2022-03-17
   2 74    ; Since 2022-09-17
   2 76    ; Since 2023-03-10
@@ -219,9 +217,10 @@
   2 84    ; Since 2025-03-06
   2 86    ; Since 2025-09-05
   2 88    ; Since 2026-03-16
+  2 90    ; Since 2026-09-09
 )
 
-(require-library-version "GLib" 2 68
+(require-library-version "GLib" 2 72
                          +glib-init-major-version+
                          +glib-init-minor-version+)
 

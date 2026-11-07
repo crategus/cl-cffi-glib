@@ -1021,11 +1021,10 @@
 (export 'file-info-size)
 
 ;;; ----------------------------------------------------------------------------
-;;; g_file_info_get_creation_date_time                      Since 2.70
+;;; g_file_info_get_creation_date_time
 ;;; g_file_info_set_creation_date_time
 ;;; ----------------------------------------------------------------------------
 
-#+glib-2-70
 (defun (setf file-info-creation-date-time) (value info)
   (let ((date (cffi:convert-to-foreign value 'glib:date-time)))
     (cffi:foreign-funcall "g_file_info_set_creation_date_time"
@@ -1034,7 +1033,6 @@
                           :void)
     value))
 
-#+glib-2-70
 (defun file-info-creation-date-time (info)
  #+liber-documentation
  "@version{2026-03-22}
@@ -1052,8 +1050,6 @@
 
   If nanosecond precision is needed, the @code{\"time::created-nsec\"} attribute
   must be queried separately using the @fun{g:file-info-attribute} function.
-
-  Since 2.70
   @see-class{g:file-info}
   @see-function{g:file-info-attribute}"
   (cffi:convert-from-foreign
@@ -1062,15 +1058,13 @@
                             (glib:boxed glib:date-time))
       'glib:date-time))
 
-#+glib-2-70
 (export 'file-info-creation-date-time)
 
 ;;; ----------------------------------------------------------------------------
-;;; g_file_info_get_access_date_time                        Since 2.70
+;;; g_file_info_get_access_date_time
 ;;; g_file_info_set_access_date_time
 ;;; ----------------------------------------------------------------------------
 
-#+glib-2-70
 (defun (setf file-info-access-date-time) (value info)
   (let ((date (cffi:convert-to-foreign value 'glib:date-time)))
     (cffi:foreign-funcall "g_file_info_set_access_date_time"
@@ -1079,7 +1073,6 @@
                           :void)
     value))
 
-#+glib-2-70
 (defun file-info-access-date-time (info)
  "@version{2026-03-22}
   @syntax{(g:file-info-access-date-time info) => time}
@@ -1107,7 +1100,6 @@
                             (glib:boxed glib:date-time))
       'glib:date-time))
 
-#+glib-2-70
 (export 'file-info-access-date-time)
 
 ;;; ----------------------------------------------------------------------------

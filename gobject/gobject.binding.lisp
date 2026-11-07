@@ -367,7 +367,6 @@ object3:propertyC -> object1:propertyA
 ;;; g_binding_dup_source
 ;;; ----------------------------------------------------------------------------
 
-#+glib-2-68
 (cffi:defcfun ("g_binding_dup_source" binding-dup-source)
     (object binding :return)
  #+liber-documentation
@@ -381,20 +380,16 @@ object3:propertyC -> object1:propertyA
   A @class{g:binding} object can outlive the @class{g:object} source instance
   as the binding does not hold a strong reference to the source. If the source
   is destroyed before the binding then this function will return @code{nil}.
-
-  Since 2.68
   @see-class{g:binding}
   @see-class{g:object}"
   (binding (object binding)))
 
-#+glib-2-68
 (export 'binding-dup-source)
 
 ;;; ----------------------------------------------------------------------------
 ;;; g_binding_dup_target
 ;;; ----------------------------------------------------------------------------
 
-#+glib-2-68
 (cffi:defcfun ("g_binding_dup_target" binding-dup-target)
     (object binding :return)
  #+liber-documentation
@@ -408,13 +403,10 @@ object3:propertyC -> object1:propertyA
   A @class{g:binding} object can outlive the @class{g:object} target instance
   as the binding does not hold a strong reference to the target. If the target
   is destroyed before the binding then this function will return @code{nil}.
-
-  Since 2.68
   @see-class{g:binding}
   @see-class{g:object}"
   (binding (object binding)))
 
-#+glib-2-68
 (export 'binding-dup-target)
 
 ;;; ----------------------------------------------------------------------------

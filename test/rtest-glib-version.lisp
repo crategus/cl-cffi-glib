@@ -5,19 +5,19 @@
 
 (test push-library-version-features
   (is (member :glib      *features*))
-  #+glib-2-68
-  (is (member :glib-2-68 *features*)))
+  #+glib-2-72
+  (is (member :glib-2-72 *features*)))
 
 #+crategus
 (test check-glib-version
   (is (= 2 glib:+major-version+))
-  (is (= 88 glib:+minor-version+)))
+  (is (= 90 glib:+minor-version+)))
 
 (test g-check-version
   (is-true (integerp glib:+major-version+))
   (is-true (integerp glib:+minor-version+))
   (is-true (integerp glib:+micro-version+))
-  (is-false (glib:check-version 2 68 0))
+  (is-false (glib:check-version 2 72 0))
   (is (string= "GLib version too old (micro mismatch)"
                (glib:check-version 2 99 0))))
 
@@ -29,4 +29,4 @@
       (is-false (glib:cl-cffi-glib-build-info s))
       (is (stringp result)))))
 
-;;; 2026-05-14
+;;; 2026-11-07
