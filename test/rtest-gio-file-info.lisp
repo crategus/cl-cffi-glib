@@ -272,6 +272,7 @@
 
 ;;;     g:file-info-attribute
 
+#-windows
 (test g-file-info-attribute.1
   (glib-test:with-check-memory (info file :strong 2)
     (let ((path (glib-sys:sys-path "test/resource/rtest-gio-file.txt")))
@@ -294,6 +295,32 @@
                    (g:file-info-attribute info "standard::fast-content-type")))
       (is (=   37 (g:file-info-attribute info "standard::size")))
       (is (= 4096 (g:file-info-attribute info "standard::allocated-size")))
+      (is (typep (g:file-info-attribute info "standard::symbolic-icon")
+                 'g:themed-icon)))))
+
+#+windows
+(test g-file-info-attribute.1
+  (glib-test:with-check-memory (info file :strong 2)
+    (let ((path (glib-sys:sys-path "test/resource/rtest-gio-file.txt")))
+      (is (typep (setf file (g:file-new-for-path path)) 'g:object))
+      (is (typep (setf info (g:file-query-info file "standard::*" :none)) 'g:file-info))
+      (is (= 1 (g:file-info-attribute info "standard::type")))
+      (is-false (g:file-info-attribute info "standard::is-hidden"))
+      (is-false (g:file-info-attribute info "standard::is-backup"))
+      (is-false (g:file-info-attribute info "standard::is-symlink"))
+      (is (string= "rtest-gio-file.txt" (g:file-info-attribute info "standard::name")))
+      (is (string= "rtest-gio-file.txt"
+                   (g:file-info-attribute info "standard::display-name")))
+      (is (string= "rtest-gio-file.txt"
+                   (g:file-info-attribute info "standard::edit-name")))
+      (is (string= "rtest-gio-file.txt"
+                   (g:file-info-attribute info "standard::copy-name")))
+      (is (typep (g:file-info-attribute info "standard::icon") 'g:themed-icon))
+      (is (string= ".txt" (g:file-info-attribute info "standard::content-type")))
+      (is (string= ".txt"
+                   (g:file-info-attribute info "standard::fast-content-type")))
+      (is (=   37 (g:file-info-attribute info "standard::size")))
+      (is (= 40 (g:file-info-attribute info "standard::allocated-size")))
       (is (typep (g:file-info-attribute info "standard::symbolic-icon")
                  'g:themed-icon)))))
 
@@ -363,6 +390,7 @@
 
 ;;;     g_file_info_get_attribute_as_string
 
+#-windows
 (test g-file-info-attribute-as-string
   (glib-test:with-check-memory (info file)
     (let ((path (glib-sys:sys-path "test/resource/rtest-gio-file.txt")))
@@ -395,6 +423,44 @@
                    (g:file-info-attribute-as-string info "standard::fast-content-type")))
       (is (string= "37" (g:file-info-attribute-as-string info "standard::size")))
       (is (string= "4096"
+                   (g:file-info-attribute-as-string info "standard::allocated-size")))
+      #+nil
+      (is (string= "GThemedIcon:0x5a8b0b2fab90"
+                   (g:file-info-attribute-as-string info "standard::symbolic-icon"))))))
+
+#+windows
+(test g-file-info-attribute-as-string
+  (glib-test:with-check-memory (info file)
+    (let ((path (glib-sys:sys-path "test/resource/rtest-gio-file.txt")))
+      (is (typep (setf file (g:file-new-for-path path)) 'g:object))
+      (is (typep (setf info (g:file-query-info file "standard::*" :none)) 'g:file-info))
+      (is (string= "rtest-gio-file.txt"
+                   (g:file-info-attribute-as-string info "standard::name")))
+      (is (string= "1"
+                   (g:file-info-attribute-as-string info "standard::type")))
+      (is (string= "FALSE"
+                   (g:file-info-attribute-as-string info "standard::is-hidden")))
+      (is (string= "FALSE"
+                   (g:file-info-attribute-as-string info "standard::is-backup")))
+      (is (string= "FALSE"
+                   (g:file-info-attribute-as-string info "standard::is-symlink")))
+      (is (string= "rtest-gio-file.txt"
+                   (g:file-info-attribute-as-string info "standard::name")))
+      (is (string= "rtest-gio-file.txt"
+                   (g:file-info-attribute-as-string info "standard::display-name")))
+      (is (string= "rtest-gio-file.txt"
+                   (g:file-info-attribute-as-string info "standard::edit-name")))
+      (is (string= "rtest-gio-file.txt"
+                   (g:file-info-attribute-as-string info "standard::copy-name")))
+      #+nil
+      (is (string= "GThemedIcon:0x5a8b0b2faa30"
+                   (g:file-info-attribute-as-string info "standard::icon")))
+      (is (string= ".txt"
+                   (g:file-info-attribute-as-string info "standard::content-type")))
+      (is (string= ".txt"
+                   (g:file-info-attribute-as-string info "standard::fast-content-type")))
+      (is (string= "37" (g:file-info-attribute-as-string info "standard::size")))
+      (is (string= "40"
                    (g:file-info-attribute-as-string info "standard::allocated-size")))
       #+nil
       (is (string= "GThemedIcon:0x5a8b0b2fab90"
@@ -608,4 +674,4 @@
 ;;;     g_file_info_set_attribute_mask
 ;;;     g_file_info_unset_attribute_mask
 
-;;; 2026-08-30
+;;; 2026-11-06

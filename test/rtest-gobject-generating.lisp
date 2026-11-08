@@ -10,8 +10,7 @@
                                              dialog-use-header-bar
                                              "use-header-bar" "gint" t t))))
     (is (eq 'use-header-bar (gobject::gobject-property-name property)))
-    (is (eq 'dialog-use-header-bar
-            (gobject::gobject-property-accessor property)))
+    (is (eq 'dialog-use-header-bar (gobject::gobject-property-accessor property)))
     (is-true (gobject::gobject-property-writable property))
     (is-true (gobject::gobject-property-readable property))
     (is (string= "use-header-bar" (gobject::gobject-property-gname property)))
@@ -25,8 +24,7 @@
                                               "gtk_file_chooser_get_filename"
                                               "gtk_file_chooser_set_filename"))))
     (is (eq 'filename (gobject::property-name property)))
-    (is (eq 'file-chooser-filename
-            (gobject::property-accessor property)))
+    (is (eq 'file-chooser-filename (gobject::property-accessor property)))
     (is-true (gobject::property-writable property))
     (is-true (gobject::property-readable property))
     (is (string= "gtk_file_chooser_get_filename"
@@ -42,9 +40,9 @@
     (is (equal '(:INITFORM :BOTTOM :INITARG POSITION)
                (gobject::cl-property-args property)))))
 
-;;; --- property->slot ---------------------------------------------------------
+;;; --- property-to-slot -------------------------------------------------------
 
-(test property->slot.1
+(test property-to-slot.1
   (let ((property (gobject::parse-property '(use-header-bar
                                              dialog-use-header-bar
                                              "use-header-bar" "gint" t t))))
@@ -54,21 +52,21 @@
                  :ACCESSOR DIALOG-USE-HEADER-BAR
                  :INITARG :USE-HEADER-BAR
                  :PROP-NAME "use-header-bar")
-               (gobject::property->slot nil property)))))
+               (gobject::property-to-slot property)))))
 
-(test property->slot.2
+(test property-to-slot.2
   (let ((property (gobject::parse-property '(use-header-bar
                                              dialog-use-header-bar
-                                             "use-header-bar" "gint" t t))))
+                                             "use-header-bar" "gint" t nil))))
     (is (equal '(USE-HEADER-BAR
                  :ALLOCATION :GOBJECT-PROPERTY
                  :PROP-TYPE "gint"
                  :ACCESSOR DIALOG-USE-HEADER-BAR
                  :INITARG :USE-HEADER-BAR
                  :PROP-NAME "use-header-bar")
-               (gobject::property->slot nil property)))))
+               (gobject::property-to-slot property)))))
 
-(test property->slot.3
+(test property-to-slot.3
   (let ((property (gobject::parse-property '(use-header-bar
                                              dialog-use-header-bar
                                              "use-header-bar" "gfloat" t t))))
@@ -78,9 +76,9 @@
                  :ACCESSOR DIALOG-USE-HEADER-BAR
                  :INITARG :USE-HEADER-BAR
                  :PROP-NAME "use-header-bar")
-               (gobject::property->slot nil property)))))
+               (gobject::property-to-slot property)))))
 
-(test property->slot.4
+(test property-to-slot.4
   (let ((property (gobject::parse-property '(use-header-bar
                                              dialog-use-header-bar
                                              "use-header-bar" "gdouble" t t))))
@@ -90,9 +88,9 @@
                  :ACCESSOR DIALOG-USE-HEADER-BAR
                  :INITARG :USE-HEADER-BAR
                  :PROP-NAME "use-header-bar")
-               (gobject::property->slot nil property)))))
+               (gobject::property-to-slot property)))))
 
-(test property->slot.5
+(test property-to-slot.5
   (let ((property (gobject::parse-property '(:cffi filename
                                              file-chooser-filename
                                              (:string :free-from-foreign t
@@ -107,14 +105,14 @@
                  :INITARG :FILENAME
                  :GETTER "gtk_file_chooser_get_filename"
                  :SETTER "gtk_file_chooser_set_filename")
-               (gobject::property->slot nil property)))))
+               (gobject::property-to-slot property)))))
 
-(test property->slot.6
+(test property-to-slot.6
   (let ((property (gobject::parse-property '(:cl position
                                             :initform :bottom
                                             :initarg position))))
     (is (equal '(POSITION :INITFORM :BOTTOM :INITARG POSITION)
-               (gobject::property->slot nil property)))))
+               (gobject::property-to-slot property)))))
 
 ;;; --- define-gobject ---------------------------------------------------------
 
@@ -131,12 +129,14 @@
              :PARAMETER-TYPE :PROP-NAME "parameter-type")
             (STATE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariant"
              :ACCESSOR SIMPLE-ACTION-STATE :INITARG :STATE :PROP-NAME "state")
-            (STATE-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE
-             "GVariantType" :ACCESSOR SIMPLE-ACTION-STATE-TYPE :INITARG
-             :STATE-TYPE :PROP-NAME "state-type"))
+            (STATE-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariantType"
+             :ACCESSOR SIMPLE-ACTION-STATE-TYPE :INITARG :STATE-TYPE :PROP-NAME
+             "state-type"))
            (:GNAME . "GSimpleAction")
            (:INITIALIZER . "g_simple_action_get_type")
-           (:METACLASS GOBJECT::GOBJECT-CLASS))
+           (:METACLASS GOBJECT:GOBJECT-CLASS))
+ (EVAL-WHEN (:COMPILE-TOPLEVEL :LOAD-TOPLEVEL :EXECUTE)
+   (SETF (GLIB:SYMBOL-FOR-GTYPE "GSimpleAction") 'SIMPLE-ACTION))
  (EXPORT 'SIMPLE-ACTION (FIND-PACKAGE "GLIB-TEST"))
  (EXPORT 'SIMPLE-ACTION-ENABLED (FIND-PACKAGE "GLIB-TEST"))
  (EXPORT 'SIMPLE-ACTION-NAME (FIND-PACKAGE "GLIB-TEST"))
@@ -174,9 +174,9 @@
              :PARAMETER-TYPE :PROP-NAME "parameter-type")
             (STATE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariant"
              :ACCESSOR SIMPLE-ACTION-STATE :INITARG :STATE :PROP-NAME "state")
-            (STATE-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE
-             "GVariantType" :ACCESSOR SIMPLE-ACTION-STATE-TYPE :INITARG
-             :STATE-TYPE :PROP-NAME "state-type")
+            (STATE-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariantType"
+             :ACCESSOR SIMPLE-ACTION-STATE-TYPE :INITARG :STATE-TYPE :PROP-NAME
+             "state-type")
             (STATE-HINT :ALLOCATION :GOBJECT-FN :PROP-TYPE GLIB:VARIANT
              :ACCESSOR SIMPLE-ACTION-STATE-HINT :INITARG :STATE-HINT :GETTER
              NIL :SETTER "g_simple_action_set_state_hint")
@@ -184,7 +184,9 @@
              :INITFROM 0.0d0))
            (:GNAME . "GSimpleAction")
            (:INITIALIZER . "g_simple_action_get_type")
-           (:METACLASS GOBJECT::GOBJECT-CLASS))
+           (:METACLASS GOBJECT:GOBJECT-CLASS))
+ (EVAL-WHEN (:COMPILE-TOPLEVEL :LOAD-TOPLEVEL :EXECUTE)
+   (SETF (GLIB:SYMBOL-FOR-GTYPE "GSimpleAction") 'SIMPLE-ACTION))
  (EXPORT 'SIMPLE-ACTION (FIND-PACKAGE "GLIB-TEST"))
  (EXPORT 'SIMPLE-ACTION-ENABLED (FIND-PACKAGE "GLIB-TEST"))
  (EXPORT 'SIMPLE-ACTION-NAME (FIND-PACKAGE "GLIB-TEST"))
@@ -192,7 +194,7 @@
  (EXPORT 'SIMPLE-ACTION-STATE (FIND-PACKAGE "GLIB-TEST"))
  (EXPORT 'SIMPLE-ACTION-STATE-TYPE (FIND-PACKAGE "GLIB-TEST"))
  (EXPORT 'SIMPLE-ACTION-STATE-HINT (FIND-PACKAGE "GLIB-TEST"))
- (EXPORT 'SIMPLE-ACTION-ROTATION (FIND-PACKAGE "GLIB-TEST")))
+ (EXPORT 'NIL (FIND-PACKAGE "GLIB-TEST")))
              (macroexpand
                '(gobject:define-gobject "GSimpleAction" simple-action
                          (:superclass gobject:object
@@ -219,46 +221,80 @@
                            :initfrom 0.0d0)
                            ))))))
 
-(test define-ginterface-macro
+(test define-gobject-macro.4
   (is (equal '(PROGN
-                (DEFCLASS ACTION NIL
-                  ((ENABLED :ALLOCATION :GOBJECT-PROPERTY
-                            :PROP-TYPE "gboolean"
-                            :ACCESSOR ACTION-ENABLED
-                            :INITARG :ENABLED
-                            :PROP-NAME "enabled")
-                   (NAME :ALLOCATION :GOBJECT-PROPERTY
-                         :PROP-TYPE "gchararray"
-                         :ACCESSOR ACTION-NAME
-                         :INITARG :NAME
-                         :PROP-NAME "name")
-                   (PARAMETER-TYPE :ALLOCATION :GOBJECT-PROPERTY
-                                   :PROP-TYPE "GVariantType"
-                                   :ACCESSOR ACTION-PARAMETER-TYPE
-                                   :INITARG :PARAMETER-TYPE
-                                   :PROP-NAME "parameter-type")
-                   (STATE :ALLOCATION :GOBJECT-PROPERTY
-                          :PROP-TYPE "GVariant"
-                          :ACCESSOR ACTION-STATE
-                          :INITARG :STATE
-                          :PROP-NAME "state")
-                   (STATE-TYPE :ALLOCATION :GOBJECT-PROPERTY
-                               :PROP-TYPE "GVariantType"
-                               :ACCESSOR ACTION-STATE-TYPE
-                               :INITARG :STATE-TYPE
-                               :PROP-NAME "state-type"))
-                  (:GNAME . "GAction")
-                  (:INITIALIZER . "g_action_get_type")
-                  (:INTERFACE-P . T)
-                  (:METACLASS GOBJECT::GOBJECT-CLASS))
-                (EXPORT 'ACTION (FIND-PACKAGE "GLIB-TEST"))
-                (EXPORT 'ACTION-ENABLED (FIND-PACKAGE "GLIB-TEST"))
-                (EXPORT 'ACTION-NAME (FIND-PACKAGE "GLIB-TEST"))
-                (EXPORT 'ACTION-PARAMETER-TYPE (FIND-PACKAGE "GLIB-TEST"))
-                (EXPORT 'ACTION-STATE (FIND-PACKAGE "GLIB-TEST"))
-                (EXPORT 'ACTION-STATE-TYPE (FIND-PACKAGE "GLIB-TEST"))
-                (EVAL-WHEN (:COMPILE-TOPLEVEL :LOAD-TOPLEVEL :EXECUTE)
-                  (SETF (GETHASH "GAction" GOBJECT::*KNOWN-INTERFACES*) 'ACTION)))
+ (DEFCLASS SIMPLE-ACTION (GIO:ACTION)
+           ((ENABLED :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "gboolean"
+             :ACCESSOR %SIMPLE-ACTION-ENABLED :INITARG :ENABLED :PROP-NAME
+             "enabled")
+            (NAME :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "gchararray"
+             :ACCESSOR %SIMPLE-ACTION-NAME :INITARG :NAME :PROP-NAME "name")
+            (PARAMETER-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE
+             "GVariantType" :ACCESSOR %SIMPLE-ACTION-PARAMETER-TYPE :INITARG
+             :PARAMETER-TYPE :PROP-NAME "parameter-type")
+            (STATE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariant"
+             :ACCESSOR %SIMPLE-ACTION-STATE :INITARG :STATE :PROP-NAME "state")
+            (STATE-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariantType"
+             :ACCESSOR %SIMPLE-ACTION-STATE-TYPE :INITARG :STATE-TYPE
+             :PROP-NAME "state-type"))
+           (:GNAME . "GSimpleAction")
+           (:INITIALIZER . "g_simple_action_get_type")
+           (:METACLASS GOBJECT:GOBJECT-CLASS))
+ (EVAL-WHEN (:COMPILE-TOPLEVEL :LOAD-TOPLEVEL :EXECUTE)
+   (SETF (GLIB:SYMBOL-FOR-GTYPE "GSimpleAction") 'SIMPLE-ACTION))
+ (EXPORT 'SIMPLE-ACTION (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '%SIMPLE-ACTION-ENABLED (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '%SIMPLE-ACTION-NAME (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '%SIMPLE-ACTION-PARAMETER-TYPE (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '%SIMPLE-ACTION-STATE (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '%SIMPLE-ACTION-STATE-TYPE (FIND-PACKAGE "GLIB-TEST")))
+             (macroexpand
+               '(gobject:define-gobject "GSimpleAction" simple-action
+                         (:superclass gobject:object
+                          :export t
+                          :interfaces ("GAction")
+                          :type-initializer "g_simple_action_get_type")
+                         ((enabled
+                           %simple-action-enabled
+                           "enabled" "gboolean" t t)
+                          (name
+                           %simple-action-name
+                           "name" "gchararray" t nil)
+                          (parameter-type
+                           %simple-action-parameter-type
+                           "parameter-type" "GVariantType" t nil)
+                          (state
+                           %simple-action-state
+                           "state" "GVariant" t t)
+                          (state-type
+                           %simple-action-state-type
+                           "state-type" "GVariantType" t nil)))))))
+
+(test define-ginterface-macro.1
+  (is (equal '(PROGN
+ (DEFCLASS ACTION NIL
+           ((ENABLED :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "gboolean"
+             :ACCESSOR ACTION-ENABLED :INITARG :ENABLED :PROP-NAME "enabled")
+            (NAME :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "gchararray"
+             :ACCESSOR ACTION-NAME :INITARG :NAME :PROP-NAME "name")
+            (PARAMETER-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE
+             "GVariantType" :ACCESSOR ACTION-PARAMETER-TYPE :INITARG
+             :PARAMETER-TYPE :PROP-NAME "parameter-type")
+            (STATE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariant"
+             :ACCESSOR ACTION-STATE :INITARG :STATE :PROP-NAME "state")
+            (STATE-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariantType"
+             :ACCESSOR ACTION-STATE-TYPE :INITARG :STATE-TYPE :PROP-NAME
+             "state-type"))
+           (:GNAME . "GAction") (:INITIALIZER . "g_action_get_type")
+           (:INTERFACE-P . T) (:METACLASS GOBJECT:GOBJECT-CLASS))
+ (EVAL-WHEN (:COMPILE-TOPLEVEL :LOAD-TOPLEVEL :EXECUTE)
+   (SETF (GLIB:SYMBOL-FOR-GTYPE "GAction") 'ACTION))
+ (EXPORT 'ACTION (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT 'ACTION-ENABLED (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT 'ACTION-NAME (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT 'ACTION-PARAMETER-TYPE (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT 'ACTION-STATE (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT 'ACTION-STATE-TYPE (FIND-PACKAGE "GLIB-TEST")))
              (macroexpand '(gobject:define-ginterface "GAction" action
                                     (:export t
                                      :type-initializer "g_action_get_type")
@@ -273,4 +309,48 @@
                                      (state-type action-state-type
                                       "state-type" "GVariantType" t nil)))))))
 
-;;; 2024-12-12
+(test define-ginterface-macro.2
+  (is (equal '(PROGN
+ (DEFCLASS ACTION NIL
+           ((ENABLED :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "gboolean"
+             :ACCESSOR %ACTION-ENABLED :INITARG :ENABLED :PROP-NAME "enabled")
+            (NAME :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "gchararray"
+             :ACCESSOR %ACTION-NAME :INITARG :NAME :PROP-NAME "name")
+            (PARAMETER-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE
+             "GVariantType" :ACCESSOR %ACTION-PARAMETER-TYPE :INITARG
+             :PARAMETER-TYPE :PROP-NAME "parameter-type")
+            (STATE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariant"
+             :ACCESSOR %ACTION-STATE :INITARG :STATE :PROP-NAME "state")
+            (STATE-TYPE :ALLOCATION :GOBJECT-PROPERTY :PROP-TYPE "GVariantType"
+             :ACCESSOR $ACTION-STATE-TYPE :INITARG :STATE-TYPE :PROP-NAME
+             "state-type"))
+           (:GNAME . "GAction") (:INITIALIZER . "g_action_get_type")
+           (:INTERFACE-P . T) (:METACLASS GOBJECT:GOBJECT-CLASS))
+ (EVAL-WHEN (:COMPILE-TOPLEVEL :LOAD-TOPLEVEL :EXECUTE)
+   (SETF (GLIB:SYMBOL-FOR-GTYPE "GAction") 'ACTION))
+ (EXPORT 'ACTION (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '%ACTION-ENABLED (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '%ACTION-NAME (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '%ACTION-PARAMETER-TYPE (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '%ACTION-STATE (FIND-PACKAGE "GLIB-TEST"))
+ (EXPORT '$ACTION-STATE-TYPE (FIND-PACKAGE "GLIB-TEST")))
+             (macroexpand '(gobject:define-ginterface "GAction" action
+                                    (:export t
+                                     :type-initializer "g_action_get_type")
+                                    ((enabled
+                                      %action-enabled
+                                      "enabled" "gboolean" t nil)
+                                     (name
+                                      %action-name
+                                      "name" "gchararray" t nil)
+                                     (parameter-type
+                                      %action-parameter-type
+                                      "parameter-type" "GVariantType" t nil)
+                                     (state
+                                      %action-state
+                                      "state" "GVariant" t nil)
+                                     (state-type
+                                      $action-state-type
+                                      "state-type" "GVariantType" t nil)))))))
+
+;;; 2026-11-07

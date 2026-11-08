@@ -103,6 +103,25 @@
   (is (equal '(GOBJECT::NAME GOBJECT:VALUE)
              (cffi:foreign-slot-names '(:struct gobject::%parameter)))))
 
+;;;     GObjectClass
+
+(test g-object-cstruct
+  (is (= 136 (cffi:foreign-type-size '(:struct g:object-class))))
+  (is (equal '(GOBJECT:TYPE-CLASS
+               GOBJECT::CONSTRUCT-PROPERTIES
+               GOBJECT::CONSTRUCTOR
+               GOBJECT::SET-PROPERTY
+               GOBJECT::GET-PROPERTY
+               GOBJECT::DISPOSE
+               GOBJECT::FINALIZE
+               GOBJECT::DISPATCH-PROPERTIES-CHANGED
+               GOBJECT::NOTIFY
+               GOBJECT::CONSTRUCTED
+               GOBJECT::PDUMMY)
+             (cffi:foreign-slot-names '(:struct g:object-class)))))
+
+;;; ----------------------------------------------------------------------------
+
 ;;;     GObject
 
 (test g-object-class

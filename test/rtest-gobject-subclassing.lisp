@@ -73,7 +73,7 @@
     (is-true (gobject::cffi-property-readable prop))
     (is-true (gobject::cffi-property-writable prop))
     (is (equal '(:STRING :FREE-FROM-FOREIGN T :FREE-TO-FOREIGN T)
-               (gobject::cffi-property-ctype prop)))
+               (gobject::cffi-property-gtype prop)))
     (is (string= "gtk_file_chooser_get_filename"
                  (gobject::cffi-property-reader prop)))
     (is (string= "gtk_file_chooser_set_filename"
@@ -245,14 +245,25 @@
   (:skip set-property :pointer)
   (:skip get-property :pointer)
   (dispose (:void (object (g:object my-object))) :chained :after)
+  #+nil
   (finalize (:void (object (g:object my-object))) :chained :after)
+  (:skip finalize :pointer)
   (:skip dispatch-properties-changed :pointer)
   (:skip notify :pointer)
-  (:skip constructed :pointer))
+  (constructed (:void (object (g:object my-object))) :chained :after)
+)
+
+(defmethod my-object-constructed-impl ((object my-object))
+  (when *verbose-gobject-subclassing*
+    (format t "~&in MY-OBJECT-CONSTRUCTED-IMPL ~a~%" object)
+    (format t "    ref-count : ~a~%" (g:object-ref-count object)))
+)
 
 (defmethod my-object-dispose-impl ((object my-object))
-  (format t "~&in MY-OBJECT-DISPOSE-IMPL for ~a~%" object))
+  (format t "~&in MY-OBJECT-DISPOSE-IMPL for ~a~%" object)
+  (format t "   ref-count : ~a~%" (g:object-ref-count object)))
 
+#+nil
 (defmethod my-object-finalize-impl ((object my-object))
   (format t "~&in MY-OBJECT-finalize-IMPL for ~a~%" object))
 
@@ -268,22 +279,28 @@
       (is (string= "MyObject" (gobject::vtable-info-gname info)))
       (is (eq 'my-object-vtable (gobject::vtable-info-cname info)))
 
-      (is (equal '(dispose finalize)
+      (is (equal '(DISPOSE CONSTRUCTED)
                  (mapcar #'gobject::vtable-method-info-slot-name methods)))
-      (is (equal '(MY-OBJECT-DISPOSE-IMPL MY-OBJECT-FINALIZE-IMPL)
+      (is (equal '(MY-OBJECT-DISPOSE-IMPL MY-OBJECT-CONSTRUCTED-IMPL)
                  (mapcar #'gobject::vtable-method-info-name methods)))
       (is (equal '(:VOID :VOID)
                  (mapcar #'gobject::vtable-method-info-return-type methods)))
       (is (equal '(((OBJECT (GOBJECT:OBJECT MY-OBJECT)))
                    ((OBJECT (GOBJECT:OBJECT MY-OBJECT))))
                  (mapcar #'gobject::vtable-method-info-args methods)))
-      (is (equal '(MY-OBJECT-DISPOSE-CALLBACK MY-OBJECT-FINALIZE-CALLBACK)
+      (is (equal '(MY-OBJECT-DISPOSE-CALLBACK MY-OBJECT-CONSTRUCTED-CALLBACK)
                  (mapcar #'gobject::vtable-method-info-callback-name methods)))
       (is (equal '(NIL NIL)
                  (mapcar #'gobject::vtable-method-info-impl-call methods)))
       (is (every (lambda (x)
                    (typep x '(or null cffi:foreign-pointer)))
                  (mapcar #'gobject::vtable-method-info-chained methods))))))
+
+(test g-object-subclassing
+  (glib-test:with-check-memory ((object 2) :strong 1)
+    (is (typep (setf object (make-instance 'my-object)) 'my-object))
+    (is (= 2 (g:object-ref-count object)))
+))
 
 ;;; ----------------------------------------------------------------------------
 
@@ -427,7 +444,7 @@
   (is (equal '()
              (gobject::filter-properties-to-register properties)))))
 
-(test property->slot.clock4
+(test property-to-slot.clock4
   (let ((properties '((:cl timezone
                            :initform local-time:+utc-zone+
                            :accessor clock4-timezone)
@@ -443,7 +460,7 @@
                  (LOCATION :INITFORM "UTC"
                            :ACCESSOR CLOCK4-LOCATION))
                (mapcar (lambda (property)
-                         (gobject::property->slot "Clock4" property))
+                         (gobject::property-to-slot property))
                        properties)))))
 
 (test check-implementation-clock4
@@ -532,7 +549,7 @@
   (is (equal '(("location" "gchararray" CLOCK5-LOCATION T T))
              (gobject::filter-properties-to-register properties)))))
 
-(test property->slot.clock5
+(test property-to-slot.clock5
   (let ((properties '((:cl timezone
                            :initform local-time:+utc-zone+
                            :accessor clock5-timezone)
@@ -551,7 +568,7 @@
                            :INITARG :LOCATION
                            :PROP-NAME "location"))
                (mapcar (lambda (property)
-                         (gobject::property->slot "Clock5" property))
+                         (gobject::property-to-slot property))
                        properties)))))
 
 (test check-implementation-clock5
@@ -565,7 +582,6 @@
       (is (equal '() (gobject::subclass-info-interfaces info)))
       (is (equal '(("location" "gchararray" CLOCK5-LOCATION T T))
                  (gobject::subclass-info-properties info)))
-
       ;; Create an instance and access the properties
       (is (typep (setf clock (make-instance 'clock5)) 'clock5))
       (is (typep (clock5-timezone clock) 'local-time::timezone))
@@ -583,4 +599,4 @@
       (is (string= "UTC" (g:object-property clock "location")))
       (is (string= "abc" (setf (clock5-location clock) "abc"))))))
 
-;;; 2025-12-28
+;;; 2026-11-07
