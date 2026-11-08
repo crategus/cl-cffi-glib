@@ -661,16 +661,11 @@
         (for child-var-structure = (var-structure-variant-structure variant))
         (set-variant-result-structure child-var-structure)))
 
-(defun ensure-list (thing)
-  (if (listp thing)
-      thing
-      (list thing)))
-
 (defun parse-variants (parent variants)
   (iter (for (options variant-name . slots) in variants)
         (for variant =
              (make-var-structure-variant
-              :discriminating-values (ensure-list options)
+              :discriminating-values (glib-sys:mklist options)
               :structure
               (parse-variant-structure-definition variant-name slots parent)))
         (collect variant)))
