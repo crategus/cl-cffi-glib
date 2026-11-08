@@ -166,8 +166,6 @@
 (defmethod initialize-instance :after
            ((class gobject-class) &key &allow-other-keys)
   (when (gobject-class-direct-gname class)
-    (setf (glib:symbol-for-gtype (gobject-class-direct-gname class))
-          (class-name class))
     (glib-init:at-init (class)
       (initialize-gobject-class-g-type class))))
 
