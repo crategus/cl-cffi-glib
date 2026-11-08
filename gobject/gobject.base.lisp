@@ -2,11 +2,11 @@
 ;;; gobject.base.lisp
 ;;;
 ;;; The documentation in this file is taken from the GObject Reference Manual
-;;; version 2.86 and modified to document the Lisp binding to the GObject
+;;; version 2.90 and modified to document the Lisp binding to the GObject
 ;;; library, see <http://www.gtk.org>. The API documentation for the Lisp
 ;;; binding is available at <http://www.crategus.com/books/cl-cffi-gtk4/>.
 ;;;
-;;; Copyright (C) 2011 - 2025 Dieter Kaiser
+;;; Copyright (C) 2011 - 2026 Dieter Kaiser
 ;;;
 ;;; Permission is hereby granted, free of charge, to any person obtaining a
 ;;; copy of this software and associated documentation files (the "Software"),
@@ -160,36 +160,11 @@
 ;;; GObjectClass
 ;;; ----------------------------------------------------------------------------
 
-;; TODO: Consider to remove the keyword definition for the slots
-
 (cffi:defcstruct object-class
   ;; Class type
-  (:type-class (:pointer (:struct type-class)))
+  (type-class (:struct type-class))
   ;; Virtual functions
-  (:construct-properties :pointer)
-  (:constructor :pointer)
-  (:set-property :pointer)
-  (:get-property :pointer)
-  (:dispose :pointer)
-  (:finalize :pointer)
-  (:dispatch-properties-changed :pointer)
-  (:notify :pointer)
-  (:constructed :pointer)
-  ;; Private
-  (:pdummy :pointer :count 7))
-
-#+liber-documentation
-(setf (liber:alias-for-symbol 'object-class)
-      "CStruct"
-      (liber:symbol-documentation 'object-class)
- "@version{2025-10-04}
-  @begin{declaration}
-(cffi:defcstruct object-class
-  ;; Class type
-  (type-class (:pointer (:struct type-class)))
-  ;; Private
   (construct-properties :pointer)
-  ;; Virtual functions
   (constructor :pointer)
   (set-property :pointer)
   (get-property :pointer)
@@ -200,74 +175,19 @@
   (constructed :pointer)
   ;; Private
   (pdummy :pointer :count 7))
-  @end{declaration}
-  @begin{values}
-    @begin[code]{simple-table}
-      @entry[type-class]{The parent class.}
-      @entry[constructor]{The constructor function is called by the
-        @fun{g:object-new} constructor to complete the object initialization
-        after all the construction properties are set. The first thing a
-        constructor implementation must do is chain up to the constructor of
-        the parent class. Overriding constructor should be rarely needed, for
-        example, to handle construct properties, or to implement singletons.}
-      @entry[set-property]{The generic setter for all properties of this type.
-        Should be overridden for every type with properties. If implementations
-        of @code{set-property} do not emit property change notification
-        explicitly, this will be done implicitly by the type system. However, if
-        the notify signal is emitted explicitly, the type system will not emit
-        it a second time.}
-      @entry[get-property]{The generic getter for all properties of this type.
-        Should be overridden for every type with properties.}
-      @entry[dispose]{The dispose function is supposed to drop all references
-        to other objects, but keep the instance otherwise intact, so that client
-        method invocations still work. It may be run multiple times (due to
-        reference loops). Before returning, dispose should chain up to the
-        dispose method of the parent class.}
-      @entry[finalize]{Instance finalization function, should finish the
-        finalization of the instance begun in dispose and chain up to the
-        finalize method of the parent class.}
-      @entry[dispatch-properties-changed]{Emits property change notification
-        for a bunch of properties. Overriding @code{dispatch-properties-changed}
-        should be rarely needed.}
-      @entry[notify]{The class closure for the notify signal.}
-      @entry[constructed]{The constructed function is called by the
-        @fun{g:object-new} as the final step of the object creation process. At
-        the point of the call, all construction properties have been set on the
-        object. The purpose of this call is to allow for object initialisation
-        steps that can only be performed after construction properties have been
-        set. Implementors of the @code{constructed} virtual function should
-        chain up to the constructed call of their parent class to allow it to
-        complete its initialisation.}
-    @end{simple-table}
-  @end{values}
-  @begin{short}
-    The class structure for the @class{g:object} class.
-  @end{short}
-  @begin[Notes]{dictionary}
-    The @symbol{g:object-class} structure is used internally to implement the
-    Lisp API. The main purpose for the Lisp API user is to use the size of the
-    @symbol{g:object-class} structure and the documentation to implement virtual
-    function tables for subclasses of the @class{g:object} class.
-  @end{dictionary}
-  @see-class{g:object}
-  @see-function{g:object-new}")
-
-(export 'object-class)
-
-;;; ----------------------------------------------------------------------------
 
 #+liber-documentation
-(setf (liber:alias-for-symbol 'object-vtable)
-      "VTable"
-      (liber:symbol-documentation 'object-vtable)
- "@version{2025-12-21}
+(setf (liber:alias-for-symbol 'object-class)
+      "CStruct"
+      (liber:symbol-documentation 'object-class)
+ "@version{2026-11-01}
   @begin{declaration}
-(gobject:define-vtable (\"GObject\" object)
+(cffi:defcstruct object-class
   ;; Class type
-  (type-class (:pointer (:struct type-class)))
+  (type-class (:struct type-class))
   ;; Private
   (construct-properties :pointer)
-  ;; Virtual functions
+  ;; Virtual methods
   (constructor  (g:object
                  (type g:type-t)
                  (n-construct-properties :uint)
@@ -291,14 +211,60 @@
                  (pspecs (:pointer g:param-spec))))
   (notify       (:void (object g:object) (pspec g:param-spec)))
   (constructed  (:void (object g:object))))
+  ;; Private
+  (pdummy :pointer :count 7))
   @end{declaration}
+  @begin{values}
+    @begin[code]{simple-table}
+      @entry[type-class]{The parent class.}
+      @entry[constructor]{The @code{constructor} virtual method is called to
+        complete the object initialization after all the construction properties
+        are set. The first thing a method implementation must do is chain up to
+        the @code{constructor} method of the parent class. Overriding the
+        @code{constructor} method should be rarely needed, for example, to
+        handle construct properties, or to implement singletons.}
+      @entry[set-property]{The generic setter for all properties of this type.
+        Should be overridden for every type with properties. If implementations
+        of the @code{set-property} method do not emit property change
+        notification explicitly, this will be done implicitly by the type
+        system. However, if the notify signal is emitted explicitly, the type
+        system will not emit it a second time.}
+      @entry[get-property]{The generic getter for all properties of this type.
+        Should be overridden for every type with properties.}
+      @entry[dispose]{The @code{dispose} virtual method is supposed to drop all
+        references to other objects, but keep the instance otherwise intact, so
+        that client method invocations still work. It may be run multiple times
+        (due to reference loops). Before returning, the @code{dispose} method
+        should chain up to the dispose method of the parent class.}
+      @entry[finalize]{Instance finalization function, should finish the
+        finalization of the instance begun in the @code{dispose} method and
+        chain up to the @code{finalize} method of the parent class.}
+      @entry[dispatch-properties-changed]{Emits property change notification
+        for a bunch of properties. Overriding the
+        @code{dispatch-properties-changed} method should be rarely needed.}
+      @entry[notify]{The class closure for the @sig[g:object]{notify} signal.}
+      @entry[constructed]{The @code{constructed} virtual method is called as the
+        final step of the object creation process. At the point of the call, all
+        construction properties have been set on the object. The purpose of this
+        call is to allow for object initialisation steps that can only be
+        performed after construction properties have been set. Implementors of
+        the @code{constructed} method should chain up to the @code{constructed}
+        method of their parent class to allow it to complete its
+        initialisation.}
+    @end{simple-table}
+  @end{values}
   @begin{short}
-    This is a prototype of a virtual function table for an object that is
-    subclassed from the @class{g:object} class.
+    The class structure for the @class{g:object} class.
   @end{short}
+  @begin[Notes]{dictionary}
+    The @symbol{g:object-class} structure is used internally to implement the
+    Lisp API. The main purpose for the Lisp API user is to use the size of the
+    @symbol{g:object-class} structure and the documentation to implement virtual
+    method tables for subclasses of the @class{g:object} class.
+  @end{dictionary}
   @begin[Examples]{dictionary}
-    This is the installation of a virtual function table for an object class.
-    The @code{dispose} and @code{finalize} virtual functions are overridden with
+    This is the installation of a virtual method table for an object class.
+    The @code{dispose} and @code{finalize} virtual methods are overridden with
     the @code{my-object-dispose-impl} and @code{my-object-finalize-impl}
     methods, respectively. The @code{:after} keyword means that the new methods
     are chained up and called after the default implementation.
@@ -332,26 +298,26 @@
     @end{pre}
   @end{dictionary}
   @see-class{g:object}
-  @see-symbol{g:object-class}
+  @see-macro{gobject:define-gobject-subclass}
   @see-macro{gobject:define-vtable}")
 
-(export 'object-vtable)
+(export 'object-class)
 
 ;;; ----------------------------------------------------------------------------
 
 ;; Accessors for the slots of the GObjectClass structure
 (defun object-class-get-property (class)
-  (cffi:foreign-slot-value class '(:struct object-class) :get-property))
+  (cffi:foreign-slot-value class '(:struct object-class) 'get-property))
 
 (defun (setf object-class-get-property) (value class)
-  (setf (cffi:foreign-slot-value class '(:struct object-class) :get-property)
+  (setf (cffi:foreign-slot-value class '(:struct object-class) 'get-property)
         value))
 
 (defun object-class-set-property (class)
-  (cffi:foreign-slot-value class '(:struct object-class) :set-property))
+  (cffi:foreign-slot-value class '(:struct object-class) 'set-property))
 
 (defun (setf object-class-set-property) (value class)
-  (setf (cffi:foreign-slot-value class '(:struct object-class) :set-property)
+  (setf (cffi:foreign-slot-value class '(:struct object-class) 'set-property)
         value))
 
 ;;; ----------------------------------------------------------------------------
@@ -489,6 +455,10 @@ lambda (object pspec)    :no-hooks
 ;;; GInitiallyUnowned
 ;;; ----------------------------------------------------------------------------
 
+;; Add GInitiallyUnowned to the global hash table for registered types
+(glib-init:at-init ()
+  (setf (glib:symbol-for-gtype "GInitiallyUnowned") 'initially-unowned))
+
 (defclass initially-unowned (object)
   ()
   (:gname . "GInitiallyUnowned")
@@ -540,15 +510,14 @@ lambda (object pspec)    :no-hooks
       (dispose-carefully ptr)))
 
   (defun activate-gc-hooks ()
-    (let ((out *standard-output*))
-      (bt:with-recursive-lock-held (gobject-gc-hooks-lock)
-        (when gobject-gc-hooks
-          (iter (for pointer in gobject-gc-hooks)
-                (%object-remove-toggle-ref pointer
-                                           (cffi:callback toggle-notify)
-                                           (cffi:null-pointer)))
-          (setf gobject-gc-hooks nil)))
-      nil))
+    (bt:with-recursive-lock-held (gobject-gc-hooks-lock)
+      (when gobject-gc-hooks
+        (iter (for pointer in gobject-gc-hooks)
+              (%object-remove-toggle-ref pointer
+                                         (cffi:callback toggle-notify)
+                                         (cffi:null-pointer)))
+        (setf gobject-gc-hooks nil)))
+    nil)
 
   (defun register-gobject-for-gc (pointer)
     (bt:with-recursive-lock-held (gobject-gc-hooks-lock)
