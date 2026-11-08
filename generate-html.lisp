@@ -82,9 +82,6 @@
 (unexport 'gobject:set-gvalue :gobject)
 (unexport 'gobject:set-gvalue-for-type :gobject)
 (unexport 'gobject:create-closure :gobject)
-(unexport 'gobject:*debug-gc* :gobject)
-(unexport 'gobject:*debug-subclass* :gobject)
-(unexport 'gobject:*gobject-debug* :gobject)
 
 ;;; ----------------------------------------------------------------------------
 
