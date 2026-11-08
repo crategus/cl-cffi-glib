@@ -5,9 +5,9 @@ doc/single-page/*
 doc/index.*
 doc/lambda.icon
 generate-book.lisp
+generate-intern.lisp
 test/rtest-templates.lisp
 TODO
 test/report/*.html
 test/out/*
 SNIPPETS.lisp
-
