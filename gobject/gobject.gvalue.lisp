@@ -191,7 +191,7 @@
 (defun get-gvalue (gvalue gtype)
   (let ((ftype (type-fundamental gtype)))
     (assert ftype nil "GValue with invalid GType (~a)" (glib:gtype-name gtype))
-    (ev-case ftype
+    (glib-sys:ev-case ftype
       ((glib:gtype "void") nil)
       ((glib:gtype "gchar") (value-char gvalue))
       ((glib:gtype "guchar") (value-uchar gvalue))
@@ -283,7 +283,7 @@
   (let ((ftype (type-fundamental gtype)))
     (assert ftype nil "GValue with invalid GType (~a)" (glib:gtype-name gtype))
     (value-init gvalue gtype)
-    (ev-case ftype
+    (glib-sys:ev-case ftype
       ((glib:gtype "void") nil)
       ((glib:gtype "gchar") (setf (value-char gvalue) value))
       ((glib:gtype "guchar") (setf (value-uchar gvalue) value))

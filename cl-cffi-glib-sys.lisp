@@ -31,7 +31,8 @@
            #:sys-path
            #:check-and-create-resources
            #:flatten
-           #:with-foreign-string-array))
+           #:with-foreign-string-array
+           #:ev-case))
 
 (in-package :glib-sys)
 
@@ -122,5 +123,16 @@
                  (cffi:foreign-string-free (cffi:mem-aref ,strptr
                                                           :pointer ,i)))
            (cffi:foreign-string-free ,strptr))))))
+
+;;; ----------------------------------------------------------------------------
+
+(defmacro ev-case (keyform &body clauses)
+  "Macro that is an analogue of CASE except that it evaluates keyforms"
+  (let ((value (gensym)))
+    `(let ((,value ,keyform))
+       (cond ,@(loop for (key . forms) in clauses
+                     collect (if (eq key t)
+                                 `(t ,@forms)
+                                 `((equalp ,key ,value) ,@forms)))))))
 
 ;;; --- End of file c-cffi-glib-sys.lisp ---------------------------------------
