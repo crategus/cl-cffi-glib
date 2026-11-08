@@ -1,7 +1,7 @@
 ;;; ----------------------------------------------------------------------------
 ;;; gobject.init.lisp
 ;;;
-;;; Copyright (C) 2011 - 2024 Dieter Kaiser
+;;; Copyright (C) 2011 - 2026 Dieter Kaiser
 ;;;
 ;;; Permission is hereby granted, free of charge, to any person obtaining a
 ;;; copy of this software and associated documentation files (the "Software"),
@@ -23,48 +23,6 @@
 ;;; ----------------------------------------------------------------------------
 
 (in-package :gobject)
-
-(defvar *generated-types* nil)
-
-(defvar *gobject-debug* nil)
-(defvar *debug-gc* nil)
-(defvar *debug-subclass* nil)
-(defvar *debug-stream* t)
-
-(export '*gobject-debug*)
-(export '*debug-gc*)
-(export '*debug-subclass*)
-
-(defmacro log-for (categories control-string &rest args)
-  (let ((vars (iter (for sym in (if (listp categories)
-                                    categories
-                                    (list categories)))
-                    (collect (intern (format nil "*DEBUG-~A*"
-                                             (symbol-name sym))
-                                     (find-package :gobject))))))
-    `(progn
-       (when (or ,@vars)
-         (format *debug-stream* ,control-string ,@args))
-       nil)))
-
-(defmacro ev-case (keyform &body clauses)
-  "Macro that is an analogue of CASE except that it evaluates keyforms"
-  (let ((value (gensym)))
-    `(let ((,value ,keyform))
-       (cond
-         ,@(loop
-              for (key . forms) in clauses
-              collect
-                (if (eq key t)
-                    `(t ,@forms)
-                    `((equalp ,key ,value) ,@forms)))))))
-
-#+nil ; not needed
-(defmacro with-unwind ((var expr unwind-function) &body body)
-  `(let ((,var ,expr))
-     (unwind-protect
-       (progn ,@body)
-       (,unwind-function ,var))))
 
 ;;; ----------------------------------------------------------------------------
 
@@ -89,15 +47,10 @@
        (progn ,@body)
        (release ,var))))
 
-(defun ensure-list (thing)
-  (if (listp thing)
-      thing
-      (list thing)))
-
 (defun using-expand (bindings body)
   (if bindings
       (destructuring-bind (var &optional (expr var))
-          (ensure-list (first bindings))
+          (glib-sys:mklist (first bindings))
        `(let ((,var ,expr))
           (unwind-protect
             ,(using-expand (rest bindings) body)
