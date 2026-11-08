@@ -445,10 +445,9 @@
 ;;; g_variant_type_dup_string
 ;;; ----------------------------------------------------------------------------
 
-;; TODO: Is this function needed?
+;; TODO: Check again the memory management for the return value
 
-(cffi:defcfun ("g_variant_type_dup_string" variant-type-dup-string)
-    (:string :free-from-foreign t)
+(cffi:defcfun ("g_variant_type_dup_string" variant-type-dup-string) :string
  #+liber-documentation
  "@version{2025-05-23}
   @argument[vtype]{a @class{g:variant-type} instance}

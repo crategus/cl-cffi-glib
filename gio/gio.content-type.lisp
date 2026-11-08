@@ -145,10 +145,12 @@
 ;;; g_content_type_get_description
 ;;; ----------------------------------------------------------------------------
 
+;; TODO: Check memory management for return value again
+
 (cffi:defcfun ("g_content_type_get_description" content-type-description)
-    (:string :free-from-foreign t)
+    :string
  #+liber-documentation
- "@version{2025-09-27}
+ "@version{2026-11-06}
   @argument[ctype]{a content type string}
   @begin{return}
     The string for a short description of the content type.
@@ -352,10 +354,12 @@
 ;;; g_content_types_get_registered
 ;;; ----------------------------------------------------------------------------
 
+;; TODO: Check memory management for return value again
+
 (cffi:defcfun ("g_content_types_get_registered" content-types-registered)
-    (glib:list-t (:string :free-from-foreign t) :free-from-foreign t)
+    (glib:list-t :string)
  #+liber-documentation
- "@version{2025-05-01}
+ "@version{2026-11-06}
   @return{The list of strings with the registered content types.}
   @begin{short}
     Gets a list of strings containing all the registered content types known to

@@ -148,9 +148,9 @@
 ;;; g_icon_to_string
 ;;; ----------------------------------------------------------------------------
 
-(cffi:defcfun ("g_icon_to_string" icon-to-string) (:string :free-from-foreign t)
+(cffi:defcfun ("g_icon_to_string" icon-to-string) :string
  #+liber-documentation
- "@version{2024-10-23}
+ "@version{2026-11-06}
   @argument[icon]{a @class{g:icon} object}
   @begin{return}
     The UTF-8 string or @code{nil} if @arg{icon} cannot be serialized.

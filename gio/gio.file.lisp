@@ -51,6 +51,8 @@
 ;;;     g_file_query_info
 ;;;     g_file_set_attributes_from_info
 ;;;
+;;;     g_file_load_bytes
+;;;
 ;;; Object Hierarchy
 ;;;
 ;;;     GInterface
@@ -363,9 +365,9 @@
 ;;; g_file_get_path
 ;;; ----------------------------------------------------------------------------
 
-(cffi:defcfun ("g_file_get_path" file-path) (:string :free-from-foreign t)
+(cffi:defcfun ("g_file_get_path" file-path) :string
  #+liber-documentation
- "@version{2026-03-21}
+ "@version{2026-1-06}
   @argument[file]{a @class{g:file} object}
   @begin{return}
     The string containing the path for the file, or @code{nil} if no such path
@@ -385,9 +387,9 @@
 ;;; g_file_get_uri
 ;;; ----------------------------------------------------------------------------
 
-(cffi:defcfun ("g_file_get_uri" file-uri) (:string :free-from-foreign t)
+(cffi:defcfun ("g_file_get_uri" file-uri) :string
  #+liber-documentation
- "@version{2026-03-21}
+ "@version{2026-11-06}
   @argument[file]{a @class{g:file} object}
   @begin{return}
     The string containing the URI for the file, or @code{nil} if no such path
@@ -528,5 +530,22 @@
     (%file-set-attributes-from-info file info flags (cffi:null-pointer) err)))
 
 (export 'file-set-attributes-from-info)
+
+;;; ----------------------------------------------------------------------------
+;;; g_file_load_bytes
+;;; ----------------------------------------------------------------------------
+
+(cffi:defcfun ("g_file_load_bytes" %file-load-bytes) (glib:boxed glib:bytes)
+  (file gobject:object)
+  (cancellabe (gobject:object cancellable))
+  (etag-out :pointer)
+  (err :pointer))
+
+(defun file-load-bytes (file &optional cancellable)
+  (let ((cancellable (or cancellable (cffi:null-pointer))))
+    (glib:with-ignore-error (err)
+      (%file-load-bytes file cancellable (cffi:null-pointer) err))))
+
+(export 'file-load-bytes)
 
 ;;; --- End of file gio.file.lisp ----------------------------------------------
