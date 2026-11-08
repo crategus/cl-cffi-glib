@@ -1037,6 +1037,7 @@
            #:file-query-writable-namespaces
            #:file-query-settable-attributes
            #:file-set-attributes-from-info
+           #:file-load-bytes
 
            ;; Symbols from gio.file-info.lisp
            #:file-info

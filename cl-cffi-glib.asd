@@ -157,7 +157,7 @@
                  (:file "rtest-gobject-binding")
                  (:file "rtest-gobject-utils")
                  (:file "rtest-gobject-generating")
-;                (:file "rtest-gobject-subclassing")
+                 (:file "rtest-gobject-subclassing")
                  ;; gio-suite
                  ;; Application information and launch contexts
                  (:file "rtest-gio-content-type")
@@ -170,8 +170,8 @@
                  (:file "rtest-gio-emblemed-icon")
                  (:file "rtest-gio-emblem")
                  ;; Settings
-                 (:file "rtest-gio-settings-schema")
-                 (:file "rtest-gio-settings")
+                 (:file "rtest-gio-settings-schema" :if-feature (:not :windows))
+                 (:file "rtest-gio-settings"        :if-feature (:not :windows))
                  ;; Resources
                  (:file "rtest-gio-resource")
                  ;; Permissions
