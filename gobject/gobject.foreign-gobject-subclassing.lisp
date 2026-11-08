@@ -361,7 +361,7 @@
     (let ((property-gtype (glib:gtype property-type))
           (flags (append (when property-get-fn (list :readable))
                          (when property-set-fn (list :writable)))))
-      (ev-case (type-fundamental property-gtype)
+      (glib-sys:ev-case (type-fundamental property-gtype)
         (nil
          (error "GValue is of invalid type ~A (~A)"
                 property-gtype (glib:gtype-name property-gtype)))
@@ -723,7 +723,7 @@
        (defclass ,name (,@(when (and superclass
                                      (not (eq superclass 'object)))
                             (list superclass))
-                        ,@(mapcar #'interface->lisp-class-name interfaces))
+                        ,@(mapcar #'glib:symbol-for-gtype interfaces))
          ;; Generate the slot definitions from the given properties
          (,@(mapcar (lambda (property)
                        (subclass-property->slot name property t))
