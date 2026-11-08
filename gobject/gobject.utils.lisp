@@ -1,7 +1,7 @@
 ;;; ----------------------------------------------------------------------------
 ;;; gobject.utils.lisp
 ;;;
-;;; Copyright (C) 2011 - 2024 Dieter Kaiser
+;;; Copyright (C) 2011 - 2026 Dieter Kaiser
 ;;;
 ;;; Permission is hereby granted, free of charge, to any person obtaining a
 ;;; copy of this software and associated documentation files (the "Software"),
@@ -24,8 +24,10 @@
 
 (in-package :gobject)
 
+(defvar *generated-types* nil)
 (defvar *generation-exclusions* nil)
 (defvar *additional-properties* nil)
+(defvar *lisp-name-exceptions* nil)     ; Rework this implementation
 
 ;;; ----------------------------------------------------------------------------
 
@@ -77,8 +79,7 @@
           (write-char (char-upcase c) stream))))
 
 (defun gname->name (name)
-  (or (get-lisp-name-exception name)
-      (glib:symbol-for-gtype name)
+  (or (glib:symbol-for-gtype name)
       (intern (string-upcase (lispify-name name)) *lisp-name-package*)))
 
 (defun accessor-name (class-name property-name)
