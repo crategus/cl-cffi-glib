@@ -613,9 +613,9 @@
   (let* ((gtype (type-from-class cclass))
          (subclass-info (get-subclass-info gtype)))
     ;; Initialize getter and setter methods for the object class
-    (setf (object-class-get-property cclass)
+    (setf (cffi:foreign-slot-value cclass '(:struct object-class) 'get-property)
           (cffi:callback c-object-property-get)
-          (object-class-set-property cclass)
+          (cffi:foreign-slot-value cclass '(:struct object-class) 'set-property)
           (cffi:callback c-object-property-set))
     ;; Install the properties for the object class
     (iter (for property in (subclass-info-properties subclass-info))
@@ -751,8 +751,7 @@
                      (and (slot-boundp object 'pointer)
                           (object-pointer object)))
            (setf (object-pointer object)
-                 (call-gobject-constructor ,gname nil nil)
-                 (object-has-reference object) t)))
+                 (call-gobject-constructor ,gname nil nil))))
        ;; Export accessible symbols
        ,@(when export
            (cons `(export ',name
