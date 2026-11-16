@@ -24,40 +24,4 @@
 
 (in-package :gobject)
 
-;;; ----------------------------------------------------------------------------
-
-;; Manually frees the Lisp reference to the object. Probably should not be
-;; called. object is an instance of g:object
-
-(defgeneric release (object))
-
-(defmethod release ((object null)))
-
-;; Calls release on all objects in objects.
-;; objects is a list of instances of g:object
-
-(defun release* (&rest objects)
-  (declare (dynamic-extent objects))
-  (iter (for object in objects)
-        (release object)))
-
-(defmacro using ((var &optional (expr var)) &body body)
-  `(let ((,var ,expr))
-     (unwind-protect
-       (progn ,@body)
-       (release ,var))))
-
-(defun using-expand (bindings body)
-  (if bindings
-      (destructuring-bind (var &optional (expr var))
-          (glib-sys:mklist (first bindings))
-       `(let ((,var ,expr))
-          (unwind-protect
-            ,(using-expand (rest bindings) body)
-            (release ,var))))
-      `(progn ,@body)))
-
-(defmacro using* ((&rest bindings) &body body)
-  (using-expand bindings body))
-
 ;;; --- End of file gobject.init.lisp ------------------------------------------
