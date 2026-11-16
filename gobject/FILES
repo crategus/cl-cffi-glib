@@ -6,25 +6,38 @@ Content from the GObject 2.88 Reference Manual
     %   not fully implemented
     &   objects and structures are implemented, but functions are missing
 
+GObject
+
   gobject.type-info.lisp     Type Information                    GObject 2.86 .
 
   not implemented            GTypePlugin
   not implemented            GTypeModule
 
-  gobject.base.lisp          GObject                             GObject 2.84 *
-  gobject.enumeration.lisp   Enumeration and Flag Types          GObject 2.88 .
-  gobject.boxed.lisp         Boxed Types                         GObject 2.88 .
-  gobject.gvalue.lisp        Generic values                      GObject 2.86 .
-  gobject.param.lisp         Parameters and Values               GObject 2.86 .
-  gobject.param-spec.lisp    GParamSpec                          GObject 2.88 .
+  gobject.object.lisp        GOBject                             GObject 2.90 +
+  gobject.enumeration.lisp   Enumeration and Flag Types          GObject 2.88 *
+  gobject.boxed.lisp         Boxed Types                         GObject 2.88 *
+  gobject.gvalue.lisp        Generic values                      GObject 2.86 *
+  gobject.param.lisp         Parameters and Values               GObject 2.86 *
+  gobject.param-spec.lisp    GParamSpec                          GObject 2.88 *
 
   not implemented            Varargs Value Collection
 
-  gobject.signals.lisp       Signals                             GObject 2.86 .
+  gobject.signals.lisp       Signals                             GObject 2.86 *
   gobject.closures.lisp      Closures                            GObject 2.82 *
 
   not implemented            Value arrays
 
   gobject.binding.lisp       GBinding                            GObject 2.82 *
 
-2026-03-25
+Lisp API
+
+  gobject.init.lisp
+  gobject.boxed-lisp.lisp
+  gobject.base.lisp
+  gobject.object-class.lisp
+  gobject.object-subclassing.lisp
+  gobject.object-function.lisp
+  gobject.generating.lisp
+  gobject.utils.lisp
+
+2026-11-09

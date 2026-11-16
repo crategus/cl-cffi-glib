@@ -509,7 +509,6 @@
            ;; Symbols from gobject.base.lisp
            #:object-class
            #:object
-           #:object-has-reference
            #:object-pointer
            #:initially-unowned
            #:callback

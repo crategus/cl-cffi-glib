@@ -28,7 +28,7 @@
 ;;; ----------------------------------------------------------------------------
 
 (defpackage :gobject
-  (:use :closer-common-lisp :iterate) ; :closer-common-lisp includes :cl
+  (:use :iterate :closer-common-lisp) ; :closer-common-lisp includes :cl
   (:import-from :glib
                 ;;Symbols from glib.gtype.lisp
                 #:*warn-unknown-gtype*
@@ -407,19 +407,12 @@
     @end{subsection}
   @end{section}
   @begin[GObject]{section}
-    @about-symbol{object-class}
-    @about-symbol{object-vtable}
     @about-class{object}
-    @about-class{initially-unowned}
-    @about-generic{object-has-reference}
     @about-generic{object-pointer}
-    @about-symbol{callback}
+    @about-symbol{object-class}
+    @about-class{initially-unowned}
     @about-function{type-is-object}
     @about-function{is-object}
-    @about-function{object-class-find-property}
-    @about-function{object-class-list-properties}
-    @about-function{object-interface-find-property}
-    @about-function{object-interface-list-properties}
     @about-function{object-new}
     @about-function{object-ref}
     @about-function{object-ref-count}
@@ -431,6 +424,10 @@
     @about-symbol{destroy-notify}
     @about-function{object-set-data-full}
     @about-function{object-property}
+    @about-function{object-class-find-property}
+    @about-function{object-class-list-properties}
+    @about-function{object-interface-find-property}
+    @about-function{object-interface-list-properties}
   @end{section}
   @begin[Subclassing from GObject]{section}
     @about-macro{define-gobject-subclass}
@@ -503,6 +500,7 @@
       detail string, other than that it must be non-empty.
     @end{subsection}
     @begin[Types and functions for signals]{subsection}
+      @about-symbol{callback}
       @about-symbol{signal-flags}
       @about-symbol{connect-flags}
       @about-struct{signal-query}
