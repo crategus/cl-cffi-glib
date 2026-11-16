@@ -32,7 +32,8 @@
            #:check-and-create-resources
            #:flatten
            #:with-foreign-string-array
-           #:ev-case))
+           #:ev-case
+           #:log-for))
 
 (in-package :glib-sys)
 
@@ -134,5 +135,31 @@
                      collect (if (eq key t)
                                  `(t ,@forms)
                                  `((equalp ,key ,value) ,@forms)))))))
+
+;;; ----------------------------------------------------------------------------
+
+(defvar *debug-stream* t)
+
+(defmacro log-for (categories control-string &rest args)
+ "Print debug information
+  Usage is as following: Define a global variable which starts with
+  *DEBUG- , for example
+
+  (defvar *debug-gboxed-gc* nil)
+
+  Use the corresponding keyword in the code. By default no debug information
+  is shown. Set the global *debug-gboxed-gc* variable to T to get debug
+  information.
+
+  (log-for :gboxed-gc
+           \"Activate gc hooks for boxed opaque: ~A~%\"
+           *gboxed-gc-hooks*)"
+  (let ((vars (iter (for sym in (mklist categories))
+                    (for name = (format nil "*DEBUG-~a*" (symbol-name sym)))
+                    (collect (intern name)))))
+    `(progn
+       (when (or ,@vars)
+         (format *debug-stream* ,control-string ,@args))
+       nil)))
 
 ;;; --- End of file c-cffi-glib-sys.lisp ---------------------------------------

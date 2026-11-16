@@ -24,37 +24,4 @@
 
 (in-package :glib)
 
-(defvar *debug-stream* t)
-
-;;; ----------------------------------------------------------------------------
-;;; log-for
-;;;
-;;;      Print debug information
-;;;
-;;; Usage is as following. Define a global variable which starts with
-;;; DEBUG- , for example
-;;;
-;;;     (defvar *debug-gboxed-gc* nil)
-;;;
-;;; Use the corresponding keyword in the code. By default no debug information
-;;; is shown. Set the global *debug-gboxed-gc* variable to T to get debug
-;;; information.
-;;;
-;;;     (log-for :gboxed-gc
-;;;              "Activate gc hooks for boxed opaque: ~A~%"
-;;;              *gboxed-gc-hooks*)
-;;; ----------------------------------------------------------------------------
-
-(defmacro log-for (categories control-string &rest args)
-  (let ((vars (iter (for sym in (if (listp categories)
-                                    categories
-                                    (list categories)))
-                    (collect (intern (format nil "*DEBUG-~A*"
-                                             (symbol-name sym))
-                                     (find-package :glib))))))
-    `(progn
-       (when (or ,@vars)
-         (format *debug-stream* ,control-string ,@args))
-       nil)))
-
 ;;; --- End of file glib.cl-utils.lisp -----------------------------------------
