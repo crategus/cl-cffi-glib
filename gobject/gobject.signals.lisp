@@ -44,6 +44,7 @@
 ;;;
 ;;; Functions
 ;;;
+;;;     GCallback
 ;;;     GSignalAccumulator
 ;;;     GSignalEmissionHook
 ;;;
@@ -296,6 +297,31 @@
             closure
             (cffi:callback lisp-closure-marshal-for-instance))
     closure))
+
+;;; ----------------------------------------------------------------------------
+;;; GCallback
+;;; ----------------------------------------------------------------------------
+
+(cffi:defcallback callback :void () )
+
+#+liber-documentation
+(setf (liber:alias-for-symbol 'callback)
+      "Callback"
+      (liber:symbol-documentation 'callback)
+ "@version{#2025-05-27}
+  @begin{declaration}
+lambda ()
+  @end{declaration}
+  @begin{short}
+    The type used for callback functions in structure definitions and function
+    signatures.
+  @end{short}
+  This does not mean that all callback functions must take no parameters and
+  return void. The required signature of a callback function is determined by
+  the context in which is used, for example, the signal to which it is
+  connected.")
+
+(export 'callback)
 
 ;;; ----------------------------------------------------------------------------
 ;;; GSignalFlags
