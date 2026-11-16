@@ -1209,7 +1209,7 @@ ID     NAME               CFFI type      Lisp type
 
 (defun type-is-a (gtype is-a-type)
  #+liber-documentation
- "@version{2024-12-08}
+ "@version{2025-11-14}
   @argument[gtype]{a @class{g:type-t} type ID to check anchestry for}
   @argument[is-a-type]{a @class{g:type-t} type ID with the possible anchestor
     of @arg{gtype} or the interface that @arg{gtype} could conform to}
@@ -1219,6 +1219,8 @@ ID     NAME               CFFI type      Lisp type
     @arg{gtype} argument is a descendant of @arg{is-a-type}.
   @end{short}
   If @arg{is-a-type} is an interface, check whether @arg{gtype} conforms to it.
+  See the @fun{g:type-is-object} function, which returns @em{false} for an
+  interface type.
   @begin[Examples]{dictionary}
     @begin{pre}
 (g:type-is-a \"gboolean\" \"gboolean\") => T
@@ -1226,9 +1228,12 @@ ID     NAME               CFFI type      Lisp type
 (g:type-is-a \"GApplicationFlags\" \"GFlags\") => T
 (g:type-is-a \"GApplication\" \"GObject\") => T
 (g:type-is-a \"GParamBoolean\" \"GParam\") => T
+;; GAction is an interface type, that conforms to GObject
+(g:type-is-a \"GAction\" \"GObject\") => T
     @end{pre}
   @end{dictionary}
-  @see-class{g:type-t}"
+  @see-class{g:type-t}
+  @see-function{g:type-is-object}"
   (let ((*warn-unknown-gtype* nil)) ; no warnings for the test function
     (%type-is-a gtype is-a-type)))
 
