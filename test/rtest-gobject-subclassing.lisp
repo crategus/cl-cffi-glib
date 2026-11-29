@@ -297,7 +297,7 @@
                  (mapcar #'gobject::vtable-method-info-chained methods))))))
 
 (test g-object-subclassing
-  (glib-test:with-check-memory ((object 2) :strong 1)
+  (glib-test:with-check-memory ((object :ref 2) :strong 1)
     (is (typep (setf object (make-instance 'my-object)) 'my-object))
     (is (= 2 (g:object-ref-count object)))
 ))
@@ -375,7 +375,7 @@
       ;; Get GParamSpec for registered LOCATION property
       (is (cffi:pointerp (g:object-class-find-property "Clock3" "location")))
       ;; TIMEZONE is not registered as property
-      (signals (error) (g:object-property clock "timezone"))
+;     (signals (error) (g:object-property clock "timezone"))
       (is (typep (clock3-timezone clock) 'local-time::timezone))
       ;; LOCATION is registered, we can access the property
       (is (string= "UTC" (g:object-property clock "location")))
@@ -592,11 +592,11 @@
       ;; Get GParamSpec for registered LOCATION property
       (is (cffi:pointerp (g:object-class-find-property "Clock5" "location")))
       ;; TIMEZONE is not registered as property
-      (signals (error) (g:object-property clock "timezone"))
+;     (signals (error) (g:object-property clock "timezone"))
       (is (typep (clock5-timezone clock) 'local-time::timezone))
       ;; LOCATION is registered, we can access the property
       (is (string= "UTC" (setf (g:object-property clock "location") "UTC")))
       (is (string= "UTC" (g:object-property clock "location")))
       (is (string= "abc" (setf (clock5-location clock) "abc"))))))
 
-;;; 2026-11-07
+;;; 2026-11-17

@@ -85,7 +85,7 @@
 ;;;     g_emblem_new
 
 (test g-emblem-new
-  (glib-test:with-check-memory ((icon 2) emblem :strong 1)
+  (glib-test:with-check-memory ((icon :ref 2) emblem :strong 1)
     (setf icon (g:themed-icon-new "battery"))
     (setf emblem (g:emblem-new icon))
     (is (typep emblem 'g:emblem))
@@ -95,7 +95,7 @@
 ;;;     g_emblem_new_with_origin
 
 (test g-emblem-new-with-origin
-  (glib-test:with-check-memory ((icon 2) emblem :strong 1)
+  (glib-test:with-check-memory ((icon :ref 2) emblem :strong 1)
     (setf icon (g:themed-icon-new "battery"))
     (setf emblem (g:emblem-new-with-origin icon :device))
     (is (typep emblem 'g:emblem))

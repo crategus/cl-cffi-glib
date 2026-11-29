@@ -90,7 +90,7 @@
 
 (test g-notification-set-title
   (when *first-run-testsuite*
-    (glib-test:with-check-memory (notification (icon 2) :strong 1)
+    (glib-test:with-check-memory (notification (icon :ref 2) :strong 1)
       (is (typep (setf icon
                        (g:themed-icon-new "gnome-dev-cdrom")) 'g:themed-icon))
       (is (typep (setf notification

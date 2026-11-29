@@ -5,45 +5,6 @@
 
 (g:type-ensure "GChecksum")
 
-;;; ----------------------------------------------------------------------------
-
-(defparameter gobject-type-info
-  '(g:gtype
-    g:gtype-name
-    g:gtype-id
-    g:type-fundamental
-    g:type-is-abstract
-    g:type-is-derived
-    g:type-is-fundamental
-    g:type-is-value-type
-    g:type-is-classed
-    g:type-is-interface
-    g:type-from-instance
-    g:type-from-class
-    g:type-from-interface
-    g:type-instance-class
-    g:type-check-instance-type
-    g:type-check-class-type
-    g:type-name
-    g:type-parent
-    g:type-children
-    g:type-depth
-    g:type-next-base
-    g:type-is-a
-    g:type-class-ref
-    g:type-class-peek
-    g:type-class-unref
-    g:type-interface-peek
-    g:type-default-interface-ref
-    g:type-default-interface-unref
-    g:type-interfaces
-    g:type-interface-prerequisites
-    g:type-qdata
-    g:type-ensure))
-
-(export 'gobject-type-info)
-
-
 ;;; --- Types and Values -------------------------------------------------------
 
 (test g-type-constants.1
@@ -671,4 +632,4 @@
 ;;;     G_DEFINE_POINTER_TYPE                              not implemented
 ;;;     G_DEFINE_POINTER_TYPE_WITH_CODE                    not implemented
 
-;;; 2025-12-28
+;;; 2026-11-14

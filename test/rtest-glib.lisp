@@ -20,6 +20,7 @@
            #:list-flags-item-nicks
            #:profile #:unprofile #:report #:reset
            #:with-check-memory
+           #:with-check-memory*
            #:*first-run-testsuite*
            #:get-strong-pointer
            #:get-weak-pointer
@@ -230,20 +231,25 @@
 
 ;;; ----------------------------------------------------------------------------
 
-(defmacro with-ref-count-object ((var &optional (refcount 1)) &body body)
-  `(let (,var)
-     (progn ,@body)
-     (is (= ,refcount (g:object-ref-count ,var))
-         "~a holds ~a reference(s) (expected ~a)"
-         ,var
-         (g:object-ref-count ,var)
-         ,refcount)))
+(defmacro with-ref-count-object (args &body body)
+  (let* ((keys (member-if #'keywordp args))
+         (vars (ldiff args keys))
+         (refcount (if keys (if (eq :ref (first keys)) (second keys) 1) 1)))
+    (destructuring-bind (var &optional expr) vars
+      `(let ((,var ,expr))
+         (progn ,@body)
+         (when ,var
+           (is (= ,refcount (g:object-ref-count ,var))
+               "~a holds ~a reference(s) (expected ~a)"
+               ,var
+               (g:object-ref-count ,var)
+               ,refcount))))))
 
-(defmacro with-ref-count-objects (vars &body body)
-  (if vars
-      (let ((var (glib-sys:mklist (first vars))))
-        `(with-ref-count-object ,var
-           (with-ref-count-objects ,(rest vars)
+(defmacro with-ref-count-objects (args &body body)
+  (if args
+      (let ((arg (glib-sys:mklist (first args))))
+        `(with-ref-count-object ,arg
+           (with-ref-count-objects ,(rest args)
              ,@body)))
       `(progn ,@body)))
 
@@ -278,4 +284,4 @@
                  ,strong
                  (set-difference ,lptr2 ,lptr1 :test #'eq)))))))
 
-;;; 2026-10-18
+;;; 2026-11-16

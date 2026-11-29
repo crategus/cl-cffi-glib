@@ -55,7 +55,7 @@
 ;;;     g_file_icon_new
 
 (test g-file-icon-new
-  (glib-test:with-check-memory ((file 2) icon :strong 1)
+  (glib-test:with-check-memory ((file :ref 2) icon :strong 1)
     (let ((path (glib-sys:sys-path "test/resource/gtk-logo-24.png")))
       (setf file (g:file-new-for-path path))
       (setf icon (g:file-icon-new file))

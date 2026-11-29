@@ -54,7 +54,7 @@
 ;;;     g_emblemed_icon_new
 
 (test g-emblemed-icon-new
-  (glib-test:with-check-memory ((icon1 2) (icon2 2) emblem emblemed :strong 2)
+  (glib-test:with-check-memory ((icon1 :ref 2) (icon2 :ref 2) emblem emblemed :strong 2)
     (setf icon1 (g:themed-icon-new "emblem-default"))
     (setf icon2 (g:themed-icon-new "battery"))
     (setf emblem (g:emblem-new icon1))
@@ -65,7 +65,7 @@
 ;;;     g_emblemed_icon_get_icon
 
 (test g-emblemed-icon-icon
-  (glib-test:with-check-memory ((icon1 2) (icon2 2) emblem emblemed :strong 2)
+  (glib-test:with-check-memory ((icon1 :ref 2) (icon2 :ref 2) emblem emblemed :strong 2)
     (setf icon1 (g:themed-icon-new "emblem-default"))
     (setf icon2 (g:themed-icon-new "battery"))
     (setf emblem (g:emblem-new icon1))
@@ -80,7 +80,7 @@
 ;;;     g_emblemed_icon_clear_emblems
 
 (test g-emblemed-icon-emblems
-  (glib-test:with-check-memory ((icon1 2) (icon2 2) (icon3 2)
+  (glib-test:with-check-memory ((icon1 :ref 2) (icon2 :ref 2) (icon3 :ref 2)
                                 emblem1 emblem2 emblemed :strong 3)
     (setf icon1 (g:themed-icon-new "emblem-default"))
     (setf icon2 (g:themed-icon-new "emblem-new"))
