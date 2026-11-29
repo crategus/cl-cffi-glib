@@ -3033,16 +3033,17 @@
 
 (defun variant-dict-lookup-value (dict key &optional vtype)
  #+liber-documentation
- "@version{2025-05-25}
+ "@version{2026-11-21}
   @argument[dict]{a @class{g:variant-dict} instance}
   @argument[key]{a string for the key to look up in the dictionary}
-  @argument[vtype]{a @class{g:variant-type} instance for the expected type}
+  @argument[vtype]{an optional @class{g:variant-type} instance or the string
+    representation for the expected type, the default value is @code{nil}}
+  @return{The @symbol{g:variant} instance for the value of the dictionary key.}
   @begin{short}
     Looks up a value in a @class{g:variant-dict} instance.
   @end{short}
-  If @arg{key} is not found in the dictionary, @code{nil} is returned.
-
-  The @arg{vtype} string specifies what type of value is expected. If the value
+  If @arg{key} is not found in the dictionary, @code{nil} is returned. The
+  @arg{vtype} argument specifies what type of value is expected. If the value
   associated with @arg{key} has a different type then @code{nil} is returned.
 
   If the key is found and the value has the correct type, it is returned. If
