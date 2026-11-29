@@ -24,11 +24,14 @@
 
 (in-package :gobject)
 
-(defvar *debug-gobject* nil)
-
 (defvar *current-creating-object* nil)
 (defvar *current-object-from-pointer* nil)
 (defvar *currently-making-object-p* nil)
+
+;;; ----------------------------------------------------------------------------
+
+;; The implementation of two hashtables to store foreign pointers and the
+;; corresponding Lisp objects.
 
 (let ((gobjects-strong-table (make-hash-table :test 'equal))
       (gobjects-weak-table (tg:make-weak-hash-table :test 'equal
@@ -126,7 +129,6 @@
       (gobject-gc-hooks-lock (bt:make-recursive-lock "gobject-gc-hooks-lock")))
 
   (defun activate-gc-hooks ()
-    (glib-sys:log-for :gobject "in ACTIVATE-GC-HOOKS~%")
     (bt:with-recursive-lock-held (gobject-gc-hooks-lock)
       (when gobject-gc-hooks
         (iter (for pointer in gobject-gc-hooks)
@@ -137,7 +139,6 @@
     nil)
 
   (defun register-gobject-for-gc (pointer)
-    (glib-sys:log-for :gobject "in REGISTER-GOBJECT-FOR-GC for ~a~%" pointer)
     (bt:with-recursive-lock-held (gobject-gc-hooks-lock)
       (let ((locks-were-present (not (null gobject-gc-hooks))))
         (push pointer gobject-gc-hooks)
@@ -145,35 +146,37 @@
           (glib:idle-add #'activate-gc-hooks)))))
 
   (defun dispose-carefully (pointer)
-    (glib-sys:log-for :gobject "in DISPOSE-CAREFULLY for ~a~%" pointer)
     (let ((out *standard-output*))
       (handler-case
         (register-gobject-for-gc pointer)
         (error (err)
           (format out "Error in DISPOSE-CAREFULLY: ~a~%" err)))))
 
-  (defgeneric release (object))
-  (defmethod release ((object null)))
-
-  (defmethod release ((obj object))
-    (glib-sys:log-for :gobject "in RELEASE for ~a~%" obj)
-    (tg:cancel-finalization obj)
-    (let ((ptr (object-pointer obj)))
-      (setf (object-pointer obj) nil)
-      (dispose-carefully ptr)))
-
   (defun get-gobject-gc-hooks ()
+   "Returns the list of foreign pointers that have been registered for
+    finalization. This function is intended for debugging purposes."
     gobject-gc-hooks))
 
 ;;; ----------------------------------------------------------------------------
 
-;; Manually frees the Lisp reference to the object. Probably should not be
-;; called. object is an instance of g:object
+;; These functions are intended for debugging purposes, but not thorougly
+;; tested. Consider to remove these functions!?
 
-;; Calls release on all objects in objects.
-;; objects is a list of instances of g:object
+(defgeneric release (object)
+  (:documentation
+   "Manually disposes of the connection between the Lisp OBJECT and the foreign
+    pointer. Warning: This function is not thoroughly tested andand may cause
+    the code to crash."))
+
+(defmethod release ((object null)))
+(defmethod release ((obj object))
+  (tg:cancel-finalization obj)
+  (let ((ptr (object-pointer obj)))
+    (setf (object-pointer obj) nil)
+    (dispose-carefully ptr)))
 
 (defun release* (&rest objects)
+ "Calls RELEASE on all instances in OBJECTS."
   (declare (dynamic-extent objects))
   (iter (for object in objects)
         (release object)))
@@ -199,119 +202,41 @@
 
 ;;; ----------------------------------------------------------------------------
 
-;; If object was not created from lisp-side, we should ref it
-;; If an object is regular object, we should not ref-sink it
-;; If an object is GInitiallyUnowned, then it is created with a floating
-;; reference, we should ref-sink it
-;; A special case is GtkWindow: we should ref-sink it anyway
-
-(defun should-ref-sink-at-creation (object)
-  (glib-sys:log-for :gobject "in SHOULD-REF-SINK-AT-CREATION ~a~%" object)
-  (let ((result (cond ;; not new objects should be ref_sunk
-                      ((equal *current-object-from-pointer*
-                              (object-pointer object))
-                       t)
-                      ;; g_object_new returns objects with ref=1,
-                      ;; we should save this ref
-                      ((eq object *current-creating-object*)
-                       ;; but GInitiallyUnowned objects should be ref_sunk
-                       (typep object 'initially-unowned))
-                      (t t))))
-    result))
-
-(defun register-gobject (object)
-  (glib-sys:log-for :gobject "in REGISTER-GOBJECT for ~a~%" object)
-  (let ((pointer (object-pointer object)))
-    (when (should-ref-sink-at-creation object)
-      (%object-ref-sink pointer))
-    (setf (get-gobject-for-pointer-strong pointer) object)
-    (%object-add-toggle-ref pointer
-                            (cffi:callback toggle-notify)
-                            (cffi:null-pointer))
-    (object-unref pointer)))
-
-;;; ----------------------------------------------------------------------------
-
-(defmethod initialize-instance :around ((obj object) &key)
-  (glib-sys:log-for :gobject "in INITIALIZE-INSTANCE :around for ~a~%" obj)
-  (when *currently-making-object-p*
-    (setf *currently-making-object-p* t))
-  (let ((*current-creating-object* obj))
-    (call-next-method)))
-
-(defmethod initialize-instance ((obj object) &rest initargs
-                                             &key &allow-other-keys)
-  (glib-sys:log-for :gobject "in INITIALIZE-INSTANCE for ~a (~a)~%" obj initargs)
-  (let ((filtered-initargs (filter-initargs-by-class (class-of obj) initargs)))
-    (glib-sys:log-for :gobject "   initargs : ~a~%" initargs)
-    (glib-sys:log-for :gobject "   filtered : ~a~%" filtered-initargs)
-    (apply #'call-next-method obj filtered-initargs)))
-
-(defmethod initialize-instance :after ((obj object) &key &allow-other-keys)
-  (glib-sys:log-for :gobject "in INITIALIZE-INSTANCE :after for ~a~%" obj)
-  (unless (slot-boundp obj 'pointer)
-    (error "INITIALIZE-INIT: Pointer slot is not initialized for ~a" obj))
-  (let* ((pointer (object-pointer obj))
-         (str (format nil "~a" obj)))
-    (tg:finalize obj
-                 (lambda ()
-                   (handler-case
-                     (dispose-carefully pointer)
-                     (error (err)
-                       (format t "Error in finalizer for ~a: ~a~%" str err))))))
-  (register-gobject obj)
-  (activate-gc-hooks))
-
-;;; ----------------------------------------------------------------------------
-
-;; TODO: This function is not used.
-
-(cffi:defcallback gobject-weak-ref-finalized :void
-    ((data :pointer) (pointer :pointer))
-  (declare (ignore data))
-  (rem-gobject-for-pointer-weak pointer)
-  (when (get-gobject-for-pointer-strong pointer)
-    (warn "GObject at ~A was weak-ref-finalized while still holding lisp-side ~
-           strong reference to it"
-          pointer))
-   (rem-gobject-for-pointer-strong pointer))
-
-;;; ----------------------------------------------------------------------------
-
-;; Create a Lisp object from a C pointer to an existing C object.
+;; Functions for converting foreign pointers into Lisp objects.
 
 (defun create-gobject-from-pointer (pointer)
+ "Create a Lisp object from POINTER, which is a foreign pointer to the C
+  object. This function retrieves the GType from the C instance and determines
+  the corresponding Lisp type, which may be a parent type of the C GType."
   (declare (type cffi:foreign-pointer pointer))
-  (flet (;; Get the corresponing lisp type for a GType
-         (get-gobject-cltype (gtype)
-            (iter (unless (null gtype))
-                  (for cltype = (glib:symbol-for-gtype gtype))
-                  (when cltype (return cltype))
-                  (setf gtype (type-parent gtype)))))
-    (glib-sys:log-for :gobject "in CREATE-GOBJECT-FROM-POINTER for ~a~%" pointer)
+  (flet ((get-gobject-cltype (gtype)
+             (iter (unless (null gtype))
+                   (for cltype = (glib:symbol-for-gtype gtype))
+                   (when cltype (return cltype))
+                   (setf gtype (type-parent gtype)))))
     (let* ((gtype (type-from-instance pointer))
            (cltype (get-gobject-cltype gtype)))
       (unless cltype
-        (error "Type ~a is not registered with REGISTER-OBJECT-TYPE"
-               (glib:gtype-name gtype)))
+        (error "Type ~a is not a registered Lisp type" (glib:gtype-name gtype)))
       (let ((*current-object-from-pointer* pointer))
         (make-instance cltype :pointer pointer)))))
 
-;; Translate a pointer to the corresponding Lisp object. If a Lisp object does
-;; not exist, create the Lisp object.
 (defun get-or-create-gobject-for-pointer (pointer)
+ "Translate the foreign pointer POINTER into the corresponding Lisp object. If
+  no such object exists, create a new Lisp instance. The NULL pointer is
+  translated to NIL."
   (declare (type cffi:foreign-pointer pointer))
-  (glib-sys:log-for :gobject "in GET-OR-CREATE-GOBJECT-FOR-POINTER for ~a~%" pointer)
   (unless (cffi:null-pointer-p pointer)
     (or (get-gobject-for-pointer pointer)
         (create-gobject-from-pointer pointer))))
 
 ;;; ----------------------------------------------------------------------------
 
-;; Define the type foreign-gobject-type and the type transformation rules.
+;; The implementation of the type specifier and parse method for the type
+;; transformation between Lisp objects and the corresponding C objects.
 
 (cffi:define-foreign-type foreign-gobject-type ()
-  ((subtype :reader subtype
+  ((subtype :reader foreign-gobject-type-subtype
              :initarg :subtype
              :initform 'object)
    (returnp :reader foreign-gobject-type-returnp
@@ -319,6 +244,10 @@
             :initform nil))
   (:actual-type :pointer))
 
+;; Checks for the :RETURN keyword in the list of ARGS and stores its occurrence
+;; in the RETURNP slot of the type specifier. This flag is used for the type
+;; specifier of the return value in cases, where the calling function takes
+;; ownership of the GObject instance and is responsible for freeing it.
 (cffi:define-parse-method object (&rest args)
   (let* ((subtype (first (remove-if #'keywordp args)))
          (flags (remove-if-not #'keywordp args))
@@ -327,8 +256,11 @@
                    :subtype subtype
                    :returnp returnp)))
 
-(defmethod cffi:translate-to-foreign (object (type foreign-gobject-type))
-  (glib-sys:log-for :gobject "in TRANSLATE-TO-FOREIGN for ~a (~a)~%" object type)
+;; Translates a Lisp object into the foreign pointer that is stored on the
+;; object. If OBJECT is already a foreign pointer, the pointer is passed
+;; through. Tranlates a NIL value to a NULL pointer. Signals an error if no
+;; pointer can be determined.
+(defmethod cffi:translate-to-foreign (object (ftype foreign-gobject-type))
   (let (pointer)
     (cond ((null object)
            (cffi:null-pointer))
@@ -337,22 +269,26 @@
           ((null (setf pointer (object-pointer object)))
            (error "TRANSLATE-TO-FOREIGN: Object ~a has been disposed" object))
           ((typep object 'object)
-           (when (subtype type)
-             (assert (typep object (subtype type))
+           (when (foreign-gobject-type-subtype ftype)
+             (assert (typep object (foreign-gobject-type-subtype ftype))
                      nil
                      "TRANSLATE-TO-FOREIGN: Object ~a is not a subtype of ~a"
                      object
-                     (subtype type)))
+                     (foreign-gobject-type-subtype ftype)))
            pointer)
-          (t (error "TRANSLATE-TO-OBJECT: ~a is not translatable as GObject"
+          (t (error "TRANSLATE-TO-FOREIGN: ~a is not translatable as GObject"
                     object)))))
 
-(defmethod cffi:translate-from-foreign (pointer (type foreign-gobject-type))
+;; Gets the Lisp object for the foreign pointer POINTER from the hashtables of
+;; weak or strong pointers. Creates the corresponding Lisp object if it is not
+;; available. Checks for the :RETURN flag and,if present, decreases the
+;; reference count of the returned object. Returns NIL if POINTER cannot be
+;; translated into a Lisp object.
+(defmethod cffi:translate-from-foreign (pointer (ftype foreign-gobject-type))
   (declare (type cffi:foreign-pointer pointer))
-  (glib-sys:log-for :gobject "in TRANSLATE-FROM-FOREIGN for ~a (~a)~%" pointer type)
   (let ((object (get-or-create-gobject-for-pointer pointer)))
     (when (and object
-               (foreign-gobject-type-returnp type))
+               (foreign-gobject-type-returnp ftype))
       (object-unref (object-pointer object)))
     object))
 
@@ -383,21 +319,19 @@
 ;;; ----------------------------------------------------------------------------
 
 (defun call-gobject-constructor (gtype names values &optional types)
-  (glib-sys:log-for :gobject "in CALL-GOBJECT-CONSTRUCTOR for ~a~%" gtype)
+ "Calls the g_object_new_with_properties() function to create an instance of
+  an object of type GTYPE. The NAMES and VALUES lists contain the names and
+  the values of the properties, that are initialized. The optional list TYPES
+  contains the value types for the properties."
   (unless types
     (setf types
           (mapcar (lambda (name)
                     (param-spec-value-type
                       (object-class-find-property gtype name)))
                   names)))
-
-    (glib-sys:log-for :gobject "    names : ~a~%" names)
-    (glib-sys:log-for :gobject "   values : ~a~%" values)
-    (glib-sys:log-for :gobject "    types : ~a~%" types)
-
-  (let ((count (length names)))
-    (cffi:with-foreign-object (aptr-values '(:struct value) count)
-      (iter (for i from 0 below count)
+  (let ((cnt (length names)))
+    (cffi:with-foreign-object (aptr-values '(:struct value) cnt)
+      (iter (for i from 0 below cnt)
             (for name in names)
             (for value in values)
             (for type in types)
@@ -411,15 +345,14 @@
       (unwind-protect
         (glib-sys:with-foreign-string-array (aptr-names names)
           (%object-new-with-properties gtype
-                                       count
+                                       cnt
                                        aptr-names
                                        aptr-values))
-        (iter (for i from 0 below count)
+        (iter (for i from 0 below cnt)
               (for gvalue = (cffi:mem-aptr aptr-values '(:struct value) i))
               (value-unset gvalue))))))
 
 (defun create-gobject-from-class (class initargs)
-  (glib-sys:log-for :gobject "in CREATE-GOBJECT-FROM-CLASS for ~a (~a)~%" class initargs)
   (when (gobject-class-interface-p class)
     (error "Trying to create instance of GInterface '~a' (class '~a')"
            (gobject-class-gname class)
@@ -433,19 +366,14 @@
                             :key 'slot-definition-initargs
                             :test 'member))
           (when (and slot (typep slot 'gobject-effective-slot-definition))
-            (glib-sys:log-for :gobject "   slot : ~a~%" slot)
             (typecase slot
               (gobject-prop-effective-slot-definition
-                (glib-sys:log-for :gobject "    name : ~a~%"
-                                  (gobject-prop-effective-slot-definition-prop-name slot))
                 (push (gobject-prop-effective-slot-definition-prop-name slot)
                       arg-names)
                 (push arg-value arg-values)
                 ;; FIXME: The ARG-TYPES list is always filled with NIL values.
                 ;; Because of this, we need a workaround in the
                 ;; CALL-GOBJECT-CONSTRUCTOR function
-                (glib-sys:log-for :gobject "   gtype : ~a~%"
-                                  (gobject-effective-slot-definition-prop-type slot))
                 (push (gobject-effective-slot-definition-prop-type slot)
                       arg-types))
               (gobject-func-effective-slot-definition
@@ -462,7 +390,6 @@
       object)))
 
 (defmethod make-instance ((class gobject-class) &rest initargs &key pointer)
-  (glib-sys:log-for :gobject "in MAKE-INSTANCE for ~a (~a)~%" class initargs)
   (ensure-finalized class)
   (let ((*currently-making-object-p* t))
     (if pointer
@@ -480,5 +407,63 @@
           (apply #'call-next-method class
                  :pointer pointer
                  effective-initargs)))))
+
+;;; ----------------------------------------------------------------------------
+
+;; If object was not created from lisp-side, we should ref it
+;; If an object is regular object, we should not ref-sink it
+;; If an object is GInitiallyUnowned, then it is created with a floating
+;; reference, we should ref-sink it
+;; A special case is GtkWindow: we should ref-sink it anyway
+
+(defun should-ref-sink-at-creation (object)
+  (let ((result (cond ;; not new objects should be ref_sunk
+                      ((equal *current-object-from-pointer*
+                              (object-pointer object))
+                       t)
+                      ;; g_object_new returns objects with ref=1,
+                      ;; we should save this ref
+                      ((eq object *current-creating-object*)
+                       ;; but GInitiallyUnowned objects should be ref_sunk
+                       (typep object 'initially-unowned))
+                      (t t))))
+    result))
+
+(defun register-gobject (object)
+  (let ((pointer (object-pointer object)))
+    (when (should-ref-sink-at-creation object)
+      (%object-ref-sink pointer))
+    (setf (get-gobject-for-pointer-strong pointer) object)
+    (%object-add-toggle-ref pointer
+                            (cffi:callback toggle-notify)
+                            (cffi:null-pointer))
+    (object-unref pointer)))
+
+;;; ----------------------------------------------------------------------------
+
+(defmethod initialize-instance :around ((obj object) &key)
+  (when *currently-making-object-p*
+    (setf *currently-making-object-p* t))
+  (let ((*current-creating-object* obj))
+    (call-next-method)))
+
+(defmethod initialize-instance ((obj object) &rest initargs
+                                             &key &allow-other-keys)
+  (let ((filtered-initargs (filter-initargs-by-class (class-of obj) initargs)))
+    (apply #'call-next-method obj filtered-initargs)))
+
+(defmethod initialize-instance :after ((obj object) &key &allow-other-keys)
+  (unless (slot-boundp obj 'pointer)
+    (error "INITIALIZE-INIT: Pointer slot is not initialized for ~a" obj))
+  (let* ((pointer (object-pointer obj))
+         (str (format nil "~a" obj)))
+    (tg:finalize obj
+                 (lambda ()
+                   (handler-case
+                     (dispose-carefully pointer)
+                     (error (err)
+                       (format t "Error in finalizer for ~a: ~a~%" str err))))))
+  (register-gobject obj)
+  (activate-gc-hooks))
 
 ;;; --- End of file gobject.base.lisp ------------------------------------------

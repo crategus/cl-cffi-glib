@@ -146,7 +146,7 @@
 
 #+liber-documentation
 (setf (documentation 'object 'type)
- "@version{2026-11-15}
+ "@version{2026-11-16}
   @begin{short}
     The @class{g:object} class is the fundamental type providing the common
     attributes and methods for all object types in GTK, Pango and other
@@ -190,7 +190,7 @@ lambda (object pspec)    :no-hooks
   @see-constructor{g:object-new}
   @see-slot{g:object-pointer}
   @see-symbol{g:object-class}
-  @see-macro{gobject:define-gobject-subclassing}")
+  @see-macro{gobject:define-gobject-subclass}")
 
 ;;; ----------------------------------------------------------------------------
 ;;; Property and Accessor details
@@ -206,18 +206,26 @@ lambda (object pspec)    :no-hooks
 (setf (liber:alias-for-function 'object-pointer)
       "Accessor"
       (documentation 'object-pointer 'function)
- "@version{2026-11-15}
+ "@version{2026-11-16}
   @syntax{(g:object-pointer object) => pointer}
   @argument[object]{a @class{g:object} instance}
   @argument[pointer]{a foreign pointer to the C instance of @arg{object}}
   @begin{short}
-    The accessor for the @slot[g:object]{pointer} slot of the @class{g:object}
-    class returns the foreign C pointer of a @class{g:object} instance.
+    The accessor for the @slot[g:object]{pointer} slot returns the foreign C
+    pointer of a @class{g:object} instance.
   @end{short}
   @begin[Examples]{dictionary}
+    Get the foreign pointer from a @class{gtk:label} instance:
     @begin{pre}
-(setq label (make-instance 'gtk:label)) => #<GTK:LABEL {E2DB181@}>
-(g:object-pointer label) => #.(SB-SYS:INT-SAP #X081BDAE0)
+(setf label (make-instance 'gtk:label)) => #<GTK:LABEL {1203197C33@}>
+(g:object-pointer label) => #.(SB-SYS:INT-SAP #X5E5A54277B90)
+    @end{pre}
+    The @code{cffi:convert-to-foreign} method returns the same foreign pointer.
+    The @code{cffi:convert-from-foreign} method returns the Lisp object
+    corresponding to the foreign pointer:
+    @begin{pre}
+(cffi:convert-to-foreign label 'g:object) => #.(SB-SYS:INT-SAP #X5E5A54277B90)
+(cffi:convert-from-foreign * 'g:object) => #<GTK:LABEL {1203197C33@}>
     @end{pre}
   @end{dictionary}
   @see-class{g:object}")
@@ -226,13 +234,13 @@ lambda (object pspec)    :no-hooks
 ;;; GObjectClass
 ;;; ----------------------------------------------------------------------------
 
-;; The defintion is contained in gobject.base.lisp
+;; The definition is contained in gobject.base.lisp
 
 #+liber-documentation
 (setf (liber:alias-for-symbol 'object-class)
       "CStruct"
       (liber:symbol-documentation 'object-class)
- "@version{2026-11-01}
+ "@version{2026-11-16}
   @begin{declaration}
 (cffi:defcstruct object-class
   ;; Class type
@@ -368,12 +376,12 @@ lambda (object pspec)    :no-hooks
 
 #+liber-documentation
 (setf (documentation 'initially-unowned 'type)
- "@version{2025-12-21}
+ "@version{2026-11-16}
   @begin{short}
     Base class that has initial \"floating\" reference.
   @end{short}
   The only difference between the @class{g:object} class and this class is that
-  the initial reference of a GInitiallyUnowned instance is flagged as a
+  the initial reference of a @code{GInitiallyUnowned} instance is flagged as a
   \"floating\" reference. This means that it is not specifically claimed to be
   \"owned\" by any code portion. The main motivation for providing floating
   references is C convenience.
@@ -383,7 +391,7 @@ lambda (object pspec)    :no-hooks
   maintenance (such as smart pointers or garbage collection) should not expose
   floating references in their API.
 
-  The Lisp API does not provide any functionality for GInitiallyUnowned
+  The Lisp API does not provide any functionality for @code{GInitiallyUnowned}
   instances. This class is only provided for internal use and to document the
   class hierarchy.
   @see-class{g:object}")
@@ -396,7 +404,7 @@ lambda (object pspec)    :no-hooks
 
 (defun type-is-object (gtype)
  #+liber-documentation
- "@version{2024-12-14}
+ "@version{2026-11-16}
   @argument[gtype]{a @class{g:type-t} type ID to check}
   @begin{return}
     @em{False} or @em{true}, indicating whether the @arg{gtype} argument is a
@@ -427,7 +435,7 @@ lambda (object pspec)    :no-hooks
 
 (defun is-object (object)
  #+liber-documentation
- "@version{2024-12-14}
+ "@version{2026-11-16}
   @argument[object]{a valid @symbol{g:type-instance} instance to check}
   @begin{short}
     Checks whether the @arg{object} argument is of @code{\"GObject\"} type
@@ -450,7 +458,7 @@ lambda (object pspec)    :no-hooks
 
 (defun object-new (gtype &rest args)
  #+liber-documentation
- "@version{2025-06-21}
+ "@version{2026-11-16}
   @argument[gtype]{a @class{g:type-t} type ID for the @class{g:object} subtype
     to instantiate}
   @argument[args]{pairs of a property keyword and value}
@@ -499,7 +507,7 @@ lambda (object pspec)    :no-hooks
 
 (cffi:defcfun ("g_object_ref" object-ref) object
  #+liber-documentation
- "@version{2024-12-14}
+ "@version{2026-11-16}
   @argument[object]{a @class{g:object} instance}
   @return{The same @class{g:object} instance.}
   @short{Increases the reference count of @arg{object}.}
@@ -522,7 +530,7 @@ lambda (object pspec)    :no-hooks
 
 (defun object-ref-count (object)
  #+liber-documentation
- "@version{2025-09-27}
+ "@version{2026-11-16}
   @argument[object]{a @class{g:object} instance}
   @return{The integer for the reference count of @arg{object}.}
   @short{Returns the reference count of the object.}
@@ -545,7 +553,7 @@ lambda (object pspec)    :no-hooks
 
 (cffi:defcfun ("g_object_unref" object-unref) :void
  #+liber-documentation
- "@version{2024-12-14}
+ "@version{2026-11-16}
   @argument[object]{a @class{g:object} instance}
   @begin{short}
     Decreases the reference count of @arg{object}.
@@ -573,10 +581,8 @@ lambda (object pspec)    :no-hooks
      (object :pointer)
      (is-last-ref :boolean))
   (declare (ignore data))
-  (glib-sys:log-for :gobject "in TOGGLE-NOTIFY for ~a (~a)~%" object is-last-ref)
   (if is-last-ref
       (let ((obj (get-gobject-for-pointer-strong object)))
-        (glib-sys:log-for :gobject "   obj : ~a~%" obj)
         (if obj
             (progn
               (rem-gobject-for-pointer-strong object)
@@ -585,7 +591,6 @@ lambda (object pspec)    :no-hooks
                   (type-name (type-from-instance object))
                   object)))
       (let ((obj (get-gobject-for-pointer-weak object)))
-        (glib-sys:log-for :gobject "   obj : ~a~%" obj)
         (unless obj
           (warn "G:TOGGLE-NOTIFY - ~a at ~a has no Lisp side (weak) reference"
                 (type-name (type-from-instance object))
@@ -617,7 +622,7 @@ lambda (object pspec)    :no-hooks
 
 (cffi:defcfun ("g_object_notify" object-notify) :void
  #+liber-documentation
- "@version{2025-06-22}
+ "@version{2026-11-16}
   @argument[object]{a @class{g:object} instance}
   @argument[name]{a string for the name of a property installed on the class
     of @arg{object}}
@@ -636,7 +641,7 @@ lambda (object pspec)    :no-hooks
 
 (cffi:defcfun ("g_object_freeze_notify" object-freeze-notify) :void
  #+liber-documentation
- "@version{2025-06-22}
+ "@version{2026-11-16}
   @argument[object]{a @class{g:object} instance}
   @begin{short}
     Increases the freeze count on the object.
@@ -658,7 +663,7 @@ lambda (object pspec)    :no-hooks
 
 (cffi:defcfun ("g_object_thaw_notify" object-thaw-notify) :void
  #+liber-documentation
- "@version{2025-06-22}
+ "@version{2026-11-16}
   @argument[object]{a @class{g:object} instance}
   @begin{short}
     Reverts the effect of a previous call to the @fun{g:object-freeze-notify}
@@ -704,7 +709,7 @@ lambda (object pspec)    :no-hooks
 
 (defun object-data (object key)
  #+liber-documentation
- "@version{2025-06-21}
+ "@version{2026-11-16}
   @syntax{(g:object-data object key) => data}
   @syntax{(setf (g:object-data object key) data)}
   @argument[object]{a @class{g:object} instance containing the associations}
@@ -759,7 +764,7 @@ lambda (object pspec)    :no-hooks
 (setf (liber:alias-for-symbol 'destroy-notify)
       "Callback"
       (liber:symbol-documentation 'destroy-notify)
- "@version{2024-12-14}
+ "@version{2026-11-16}
   @syntax{lambda ()}
   @begin{short}
     Specifies the type of function which is called when a data element is
@@ -786,7 +791,7 @@ lambda (object pspec)    :no-hooks
 
 (defun object-set-data-full (object key func)
  #+liber-documentation
- "@version{2025-03-01}
+ "@version{2026-11-16}
   @argument[object]{a @class{g:object} instance containing the associations}
   @argument[key]{a string for the name of the key}
   @argument[func]{a @symbol{g:destroy-notify} callback function}
@@ -841,7 +846,7 @@ lambda (object pspec)    :no-hooks
 
 (defun object-property (object name &optional gtype)
  #+liber-documentation
- "@version{2025-09-27}
+ "@version{2026-11-16}
   @syntax{(g:object-property object name gtype) => value}
   @syntax{(setf (g:object-property object name gtype) value)}
   @argument[object]{a @class{g:object} instance}
@@ -892,12 +897,12 @@ lambda (object pspec)    :no-hooks
 
 (cffi:defcfun ("g_object_class_find_property" %object-class-find-property)
     (:pointer (:struct param-spec))
-  (class (:pointer (:struct object-class)))
+  (cclass (:pointer (:struct object-class)))
   (name :string))
 
 (defun object-class-find-property (gtype name)
  #+liber-documentation
- "@version{2026-11-14}
+ "@version{2026-11-16}
   @argument[gtype]{a @class{g:type-t} type ID for an object class type}
   @argument[name]{a string for the name of the property to look up}
   @begin{return}
@@ -927,12 +932,12 @@ lambda (object pspec)    :no-hooks
   @see-symbol{g:param-spec}
   @see-function{g:object-class-list-properties}"
   (when (type-is-object gtype)
-    (let ((class (type-class-ref gtype)))
+    (let ((cclass (type-class-ref gtype)))
       (unwind-protect
-        (let ((pspec (%object-class-find-property class name)))
+        (let ((pspec (%object-class-find-property cclass name)))
           (unless (cffi:null-pointer-p pspec)
              pspec))
-        (type-class-unref class)))))
+        (type-class-unref cclass)))))
 
 (export 'object-class-find-property)
 
@@ -942,19 +947,20 @@ lambda (object pspec)    :no-hooks
 
 (cffi:defcfun ("g_object_class_list_properties" %object-class-list-properties)
     (:pointer (:pointer (:struct param-spec)))
-  (class (:pointer (:struct object-class)))
-  (n-props (:pointer :uint)))
+  (cclass (:pointer (:struct object-class)))
+  (nprops (:pointer :uint)))
 
 (defun object-class-list-properties (gtype)
  #+liber-documentation
- "@version{2024-12-14}
+ "@version{2026-11-16}
   @argument[gtype]{a @class{g:type-t} type ID of an object class}
   @return{The list of @symbol{g:param-spec} instances.}
   @begin{short}
     Gets a list of @symbol{g:param-spec} instances for all properties of an
     object class type.
   @end{short}
-  Signals an error if the @arg{gtype} type ID is not a @code{\"GObject\"} type.
+  Returns @code{nil} if the @arg{gtype} type ID is not a @code{\"GObject\"}
+  type.
   @begin[Examples]{dictionary}
     @begin{pre}
 (mapcar #'g:param-spec-name
@@ -967,19 +973,17 @@ lambda (object pspec)    :no-hooks
   @see-class{g:type-t}
   @see-symbol{g:param-spec}
   @see-function{g:object-class-find-property}"
-  (assert (type-is-object gtype)
-          nil
-          "G:OBJECT-CLASS-LIST-PROPERTIES: ~a is not a GObject" gtype)
-  (let ((class (type-class-ref gtype)))
-    (unwind-protect
-      (cffi:with-foreign-object (n-props :uint)
-        (let ((pspecs (%object-class-list-properties class n-props)))
-          (unwind-protect
-            (iter (for count from 0 below (cffi:mem-ref n-props :uint))
-                  (for pspec = (cffi:mem-aref pspecs :pointer count))
-                  (collect pspec))
-          (glib:free pspecs))))
-      (type-class-unref class))))
+  (when (type-is-object gtype)
+    (let ((cclass (type-class-ref gtype)))
+      (unwind-protect
+        (cffi:with-foreign-object (nprops :uint)
+          (let ((pspecs (%object-class-list-properties cclass nprops)))
+            (unwind-protect
+              (iter (for cnt from 0 below (cffi:mem-ref nprops :uint))
+                    (for pspec = (cffi:mem-aref pspecs :pointer cnt))
+                    (collect pspec))
+            (glib:free pspecs))))
+        (type-class-unref cclass)))))
 
 (export 'object-class-list-properties)
 
@@ -994,7 +998,7 @@ lambda (object pspec)    :no-hooks
 
 (defun object-interface-find-property (gtype name)
  #+liber-documentation
- "@version{2025-06-21}
+ "@version{2026-11-16}
   @argument[gtype]{a @class{g:type-t} type ID for an interface type}
   @argument[name]{a string for the name of a property to lookup}
   @begin{return}
@@ -1005,7 +1009,7 @@ lambda (object pspec)    :no-hooks
     Find the @symbol{g:param-spec} instance with the given property name for
     an interface type.
   @end{short}
-  Signals an error if the @arg{gtype} type ID is not an @code{\"GInterface\"}
+  Returns @code{nil} if the @arg{gtype} type ID is not an @code{\"GInterface\"}
   type.
   @begin[Examples]{dictionary}
     @begin{pre}
@@ -1019,16 +1023,13 @@ lambda (object pspec)    :no-hooks
   @end{dictionary}
   @see-class{g:type-t}
   @see-symbol{g:param-spec}"
-  (assert (type-is-interface gtype)
-          nil
-          "G:OBJECT-INTERFACE-FIND-PROPERTY: ~a is not a GInterface type"
-          gtype)
-  (let ((iface (type-default-interface-ref gtype)))
-    (unwind-protect
-      (let ((pspec (%object-interface-find-property iface name)))
-        (unless (cffi:null-pointer-p pspec)
-          pspec))
-      (type-default-interface-unref iface))))
+  (when (type-is-interface gtype)
+    (let ((iface (type-default-interface-ref gtype)))
+      (unwind-protect
+        (let ((pspec (%object-interface-find-property iface name)))
+          (unless (cffi:null-pointer-p pspec)
+            pspec))
+        (type-default-interface-unref iface)))))
 
 (export 'object-interface-find-property)
 
@@ -1040,11 +1041,11 @@ lambda (object pspec)    :no-hooks
                %object-interface-list-properties)
     (:pointer (:struct param-spec))
   (iface (:pointer (:struct type-interface)))
-  (n-props (:pointer :uint)))
+  (nprops (:pointer :uint)))
 
 (defun object-interface-list-properties (gtype)
  #+liber-documentation
- "@version{2025-06-21}
+ "@version{2026-11-16}
   @argument[gtype]{a @class{g:type-t} type ID for an interface type}
   @begin{return}
     The list of @symbol{g:param-spec} instances for all properties of an
@@ -1053,7 +1054,7 @@ lambda (object pspec)    :no-hooks
   @begin{short}
     Lists the properties of an interface type.
   @end{short}
-  Signals an error if the @arg{gtype} type ID is not an @code{\"GInterface\"}
+  Returns @code{nil} if the @arg{gtype} type ID is not an @code{\"GInterface\"}
   type.
   @begin[Examples]{dictionary}
     @begin{pre}
@@ -1064,20 +1065,17 @@ lambda (object pspec)    :no-hooks
   @end{dictionary}
   @see-class{g:type-t}
   @see-symbol{g:param-spec}"
-  (assert (type-is-interface gtype)
-          nil
-          "G:OBJECT-INTERFACE-LIST-PROPERTIES: ~a is not a GInterface type"
-          gtype)
-  (let ((iface (type-default-interface-ref gtype)))
-    (unwind-protect
-      (cffi:with-foreign-object (n-props :uint)
-        (let ((pspecs (%object-interface-list-properties iface n-props)))
-          (unwind-protect
-            (iter (for count from 0 below (cffi:mem-ref n-props :uint))
-                  (for pspec = (cffi:mem-aref pspecs :pointer count))
-                  (collect pspec))
-            (glib:free pspecs))))
-      (type-default-interface-unref iface))))
+  (when (type-is-interface gtype)
+    (let ((iface (type-default-interface-ref gtype)))
+      (unwind-protect
+        (cffi:with-foreign-object (nprops :uint)
+          (let ((pspecs (%object-interface-list-properties iface nprops)))
+            (unwind-protect
+              (iter (for cnt from 0 below (cffi:mem-ref nprops :uint))
+                    (for pspec = (cffi:mem-aref pspecs :pointer cnt))
+                    (collect pspec))
+              (glib:free pspecs))))
+        (type-default-interface-unref iface)))))
 
 (export 'object-interface-list-properties)
 
