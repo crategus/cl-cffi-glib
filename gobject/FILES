@@ -1,4 +1,4 @@
-Content from the GObject 2.88 Reference Manual
+Content from the GObject 2.90 Reference Manual
 
     .   needs proofreading
     *   needs update
@@ -13,7 +13,7 @@ GObject
   not implemented            GTypePlugin
   not implemented            GTypeModule
 
-  gobject.object.lisp        GOBject                             GObject 2.90 +
+  gobject.object.lisp        GOBject                             GObject 2.90 .
   gobject.enumeration.lisp   Enumeration and Flag Types          GObject 2.88 *
   gobject.boxed.lisp         Boxed Types                         GObject 2.88 *
   gobject.gvalue.lisp        Generic values                      GObject 2.86 *
@@ -40,4 +40,4 @@ Lisp API
   gobject.generating.lisp
   gobject.utils.lisp
 
-2026-11-09
+2026-11-16
