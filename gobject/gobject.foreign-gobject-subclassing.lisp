@@ -72,11 +72,11 @@
   methods)
 
 (defstruct vtable-method-info
-  slot-name
   name
+  method
   return-type
   args
-  callback-name
+  callback
   impl-call
   chained)
 
@@ -103,32 +103,32 @@
 
 (defmethod make-load-form ((object vtable-method-info) &optional environment)
   (declare (ignore environment))
-  `(make-vtable-method-info :slot-name ',(vtable-method-info-slot-name object)
-                            :name ',(vtable-method-info-name object)
+  `(make-vtable-method-info :name ',(vtable-method-info-name object)
+                            :method ',(vtable-method-info-method object)
                             :return-type
                             ',(vtable-method-info-return-type object)
                             :args ',(vtable-method-info-args object)
-                            :callback-name
-                            ',(vtable-method-info-callback-name object)
-                            :chained
-                            ',(vtable-method-info-chained object)))
+                            :callback ',(vtable-method-info-callback object)
+                            :chained ',(vtable-method-info-chained object)))
 
-(defun vtable-methods (iface-name items)
+(defun vtable-methods (classname items)
   (iter (for item in items)
         (when (eq :skip (first item)) (next-iteration))
         (destructuring-bind (name (return-type &rest args)
                                   &key impl-call chained) item
-          (for method-name = (intern (format nil "~A-~A-IMPL"
-                                             (symbol-name iface-name)
-                                             (symbol-name name))))
-          (for callback-name = (intern (format nil "~A-~A-CALLBACK"
-                                               (symbol-name iface-name)
-                                               (symbol-name name))))
-          (collect (make-vtable-method-info :slot-name name
-                                            :name method-name
+          (when chained
+            (setf chained (if (eq chained :before) :after :before)))
+          (for method = (intern (format nil "~A-~A-IMPL"
+                                        (symbol-name classname)
+                                        (symbol-name name))))
+          (for callback = (intern (format nil "~A-~A-CALLBACK"
+                                          (symbol-name classname)
+                                          (symbol-name name))))
+          (collect (make-vtable-method-info :name name
+                                            :method method
                                             :return-type return-type
                                             :args args
-                                            :callback-name callback-name
+                                            :callback callback
                                             :impl-call impl-call
                                             :chained chained)))))
 
@@ -137,24 +137,23 @@
 ;; TODO: Consider to use the install-vtable function
 
 (defun interface-init (iface data)
-  (destructuring-bind (class-name interface-name)
+  (destructuring-bind (classname interfacename)
       (prog1
         (glib:get-stable-pointer-value data)
         (glib:free-stable-pointer data))
-    (declare (ignorable class-name))
-    (let* ((vtable (get-vtable-info interface-name))
+    (declare (ignorable classname))
+    (let* ((vtable (get-vtable-info interfacename))
            (vtable-cstruct (when vtable (vtable-info-cname vtable))))
       (when vtable
         (iter (for method in (vtable-info-methods vtable))
-              (for cb = (cffi:get-callback
-                            (vtable-method-info-callback-name method)))
-              (for slot-name = (vtable-method-info-slot-name method))
+              (for cb = (cffi:get-callback (vtable-method-info-callback method)))
+              (for name = (vtable-method-info-name method))
               (setf (cffi:foreign-slot-value iface
                                             `(:struct ,vtable-cstruct)
-                                             slot-name)
+                                             name)  ; hier slot-name?
                     cb))))))
 
-(cffi:defcallback c-interface-init :void
+(cffi:defcallback interface-init-callback :void
     ((iface :pointer) (data :pointer))
   (interface-init iface data))
 
@@ -166,7 +165,7 @@
     (cffi:with-foreign-object (info '(:struct interface-info))
       (setf (cffi:foreign-slot-value info
                                      '(:struct interface-info) :interface-init)
-            (cffi:callback c-interface-init)
+            (cffi:callback interface-init-callback)
             (cffi:foreign-slot-value info
                                      '(:struct interface-info) :interface-data)
             interface-info-ptr)
@@ -254,11 +253,11 @@
             (for arg1 = (first (vtable-method-info-args method)))
             (for arg2 = (first (rest arg1)))
             ;; Install generic function to replace virtual function
-            (collect `(defgeneric ,(vtable-method-info-name method) (,@args)))
+            (collect `(defgeneric ,(vtable-method-info-method method) (,@args)))
             ;; Install a :before or :after method to chain up to the virtual
             ;; function of the parent class
             (collect (when (vtable-method-info-chained method)
-                      `(defmethod ,(vtable-method-info-name method)
+                      `(defmethod ,(vtable-method-info-method method)
                                   ,(vtable-method-info-chained method)
                                   ,(if (listp arg2)
                                        `((,(first arg1) ,@(rest arg2)) ,@(rest args))
@@ -266,15 +265,15 @@
                          (let* ((info (get-vtable-info ,gname))
                                 (methods (vtable-info-methods info))
                                 (method (find-if (lambda (x)
-                                                   (eq  ',(vtable-method-info-slot-name method)
-                                                        (vtable-method-info-slot-name x)))
+                                                   (eq  ',(vtable-method-info-name method)
+                                                        (vtable-method-info-name x)))
                                                  methods))
                                 (chained (vtable-method-info-chained method)))
                            (cffi:foreign-funcall-pointer chained () ,@args2
                            ,(vtable-method-info-return-type method))))))
             ;; Install callback function which replaces the virtual function
             (collect `(glib-defcallback
-                       ,(vtable-method-info-callback-name method)
+                       ,(vtable-method-info-callback method)
                        ,(vtable-method-info-return-type method)
                         (,@(vtable-method-info-args method))
                         (restart-case
@@ -282,7 +281,7 @@
                               `(progn
                                  ,@(rest (vtable-method-info-impl-call method)))
                               `(progn
-                                 (,(vtable-method-info-name method)
+                                 (,(vtable-method-info-method method)
                                  ,@(mapcar #'first
                                            (vtable-method-info-args method)))))
                           (return-from-interface-method-implementation
@@ -572,19 +571,19 @@
          (vtable-cstruct (when vtable (vtable-info-cname vtable))))
     (when vtable
       (iter (for method in (vtable-info-methods vtable))
-            (for callback-name = (vtable-method-info-callback-name method))
-            (for slot-name = (vtable-method-info-slot-name method))
+            (for callback = (vtable-method-info-callback method))
+            (for name = (vtable-method-info-name method))
             (when (vtable-method-info-chained method)
               ;; Store function pointer for virtual function of the parent class
               (setf (vtable-method-info-chained method)
                     (cffi:foreign-slot-value cclass
                                              `(:struct ,vtable-cstruct)
-                                             slot-name)))
+                                             name))) ; for slot-name
             ;; Install the virtual function
             (setf (cffi:foreign-slot-value cclass
                                            `(:struct ,vtable-cstruct)
-                                           slot-name)
-                  (cffi:get-callback callback-name))))))
+                                           name)   ; for slot-name
+                  (cffi:get-callback callback))))))
 
 ;;; ----------------------------------------------------------------------------
 
