@@ -15,6 +15,9 @@ respectively.
 
 This work is based on the `cl-gtk2` library developed by Kalyanov Dmitry.
 
+The library is maintained on [Codeberg](https://codeberg.org/crategus). A mirror
+of this repository is available on [GitHub](https://github.com/crategus).
+
 ### License
 
 The `cl-cffi-glib` library is licensed under the MIT license.
