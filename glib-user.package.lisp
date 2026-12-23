@@ -701,6 +701,7 @@
            ;; Symbols from gio.settings.lisp
            #:settings-bind-flags
            #:settings-schema-source
+           #:settings-schema-source-new-from-directory
            #:settings-schema-source-default
            #:settings-schema-source-lookup
            #:settings-schema-source-list-schemas

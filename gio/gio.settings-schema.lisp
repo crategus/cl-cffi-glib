@@ -35,6 +35,7 @@
 ;;;
 ;;; Functions
 ;;;
+;;;     g_settings_schema_source_new_from_directory
 ;;;     g_settings_schema_source_default
 ;;;     g_settings_schema_source_lookup
 ;;;     g_settings_schema_source_list_schemas               not implemented
@@ -432,7 +433,7 @@
 (setf (liber:alias-for-class 'settings-schema-source)
       "GBoxed"
       (documentation 'settings-schema-source 'type)
- "@version{2026-03-24}
+ "@version{2026-12-23}
   @begin{declaration}
 (glib:define-gboxed-opaque settings-schema-source \"GSettingsSchemaSource\"
   :export t
@@ -443,7 +444,59 @@
     This is an opaque structure type.
   @end{short}
   You cannot access it directly or create it from the Lisp side.
-  @see-class{g:settings}")
+  @see-class{g:settings}
+  @see-constructor{g:settings-schema-source-new-from-directory}")
+
+;;; ---------------------------------------------------------------------------
+;;; g_settings_schema_source_new_from_directory
+;;; ----------------------------------------------------------------------------
+
+(cffi:defcfun ("g_settings_schema_source_new_from_directory"
+               %settings-schema-source-new-from-directory)
+    (glib:boxed settings-schema-source :return)
+  (dir :string)
+  (parent (glib:boxed settings-schema-source))
+  (trusted :boolean)
+  (err :pointer))
+
+(defun settings-schema-source-new-from-directory (path trusted &key parent)
+ #+liber-documentation
+ "@version{2026-12-23}
+  @argument[path]{a pathname or namestring for the name of a directory}
+  @argument[trusted]{a boolean whether the directory is trusted}
+  @argument[parent]{a @class{g:settings-schema-source} instance, or the default
+    @code{nil} value}
+  @return{The @class{g:settings-schema-source} instance, or @code{nil} on
+    failure.}
+  @begin{short}
+    Attempts to create a new schema source corresponding to the contents of the
+    given @arg{path}.
+  @end{short}
+  The directory should contain a file called @file{gschemas.compiled} as
+  produced by the @code{glib-compile-schemas} tool.
+
+  If @arg{trusted} is @em{true} then @file{gschemas.compiled} is trusted not to
+  be corrupted. This assumption has a performance advantage, but can result in
+  crashes or inconsistent behaviour in the case of a corrupted file. Generally,
+  you should set trusted to @em{true} for files installed by the system and to
+  @em{false} for files in the home directory.
+
+  If @arg{parent} is non-NIL then there are two effects. First, if
+  the @fun{g:settings-schema-source-lookup} function is called with the
+  @arg{recursive} flag set to @em{true} and the schema can not be found in the
+  source, the lookup will recurse to the parent. Second, any references to other
+  schemas specified within this source, that is, child or extends, references
+  may be resolved from the parent. For this second reason, except in very
+  unusual situations, the parent should probably be given as the default schema
+  source, as returned by the @fun{g:settings-schema-source-default} function.
+  @see-class{g:settings-schema-source}
+  @see-function{g:settings-schema-source-default}
+  @see-function{g:settings-schema-source-lookup}"
+  (glib:with-ignore-error (err)
+    (let ((dir (namestring path)))
+      (%settings-schema-source-new-from-directory dir parent trusted err))))
+
+(export 'settings-schema-source-new-from-directory)
 
 ;;; ----------------------------------------------------------------------------
 ;;; g_settings_schema_source_default

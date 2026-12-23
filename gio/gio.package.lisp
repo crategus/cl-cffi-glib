@@ -309,6 +309,7 @@
   @begin[Settings]{section}
     @begin[GSettingsSchema]{subsection}
       @about-class{settings-schema-source}
+      @about-function{settings-schema-source-new-from-directory}
       @about-function{settings-schema-source-default}
       @about-function{settings-schema-source-lookup}
       @about-function{settings-schema-source-list-schemas}
