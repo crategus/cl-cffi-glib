@@ -162,8 +162,8 @@ int main (int argc, void *argv[])
   (let ((func (glib:get-stable-pointer-value data)))
     (declare (type function func))
     (unwind-protect
-      (funcall func source result))
-      (glib:free-stable-pointer data)))
+      (funcall func source result)
+      (glib:free-stable-pointer data))))
 
 #+liber-documentation
 (setf (liber:alias-for-symbol 'async-ready-callback)
